@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Divider, Typography } from "@mui/material";
 import { JSX } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ApiResponseErrorInfo } from "../../error-handling";
@@ -31,17 +31,21 @@ export const SurveyResponseRecordDetailPage = (): JSX.Element => {
         return (
           <div key={`surveyResponseRecord/${id}/questions/${r.questionLabel}`}>
             <Typography variant="body1">
-              {r.questionLabel} {r.prompt}
+              <em>{r.questionLabel}</em> {r.prompt}
             </Typography>
-            {Object.entries(r.options).map(([label, o]) => {
-              return (
-                <Typography
-                  variant="body2"
-                  key={`survey-response/questions/${r.questionLabel}/options/${label}`}
-                >
-                  <em>{label}</em> {o.wasChosen ? "***" : ""} {o.text}
-                </Typography>
-              );
+            {Object.entries(r.options).flatMap(([label, o]) => {
+              // To reduce noise, we show only the chosen options.
+              return o.wasChosen
+                ? [
+                    <Typography
+                      variant="body2"
+                      key={`survey-response/questions/${r.questionLabel}/options/${label}`}
+                    >
+                      <em>{label}</em> {o.text}
+                    </Typography>,
+                    <Divider />,
+                  ]
+                : [];
             })}
           </div>
         );
