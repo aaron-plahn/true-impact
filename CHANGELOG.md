@@ -2,6 +2,9 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 104
+In this PR we add custom presentation logic for survey reports when the "Medicine Wheel" analyzer has been configured.
+
 ## 103
 In this PR, we add a UI e2e test of a draft Employee Evaluation survey. This survey consists of 4 blocks of questions, each of which targets a different
 quadrant of a Medicine Wheel. Each block is flat, i.e., there are no follow-up questions. In the future, we will support making a survey's reports visible to a participant immediately upon completion.
