@@ -614,6 +614,9 @@ export class SurveyResponseRecordViewModel {
     if (updatedSurveyFromContext) {
       Object.entries(updatedSurveyFromContext.analyzersByName).forEach(
         ([_reportName, analyzer]) => {
+          const maxValuesByCategory =
+            domainModel.getMaxValuesForAnalyzerCategories(analyzer.name);
+
           const submissionEvent = domainModel.eventHistory.find(
             (event): event is SurveySubmitted =>
               event.type === 'SURVEY_SUBMITTED',
@@ -651,6 +654,8 @@ export class SurveyResponseRecordViewModel {
               name: analyzer.name,
               categories: analyzer.categories,
               submissionTime,
+              maxValuesByCategory:
+                maxValuesByCategory || new Map<string, number>(),
             }),
           );
 

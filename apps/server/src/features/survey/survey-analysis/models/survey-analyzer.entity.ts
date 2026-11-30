@@ -228,6 +228,47 @@ export class SurveyAnalyzer extends Entity {
     return this.categoriesByLabel.has(category);
   }
 
+  // TODO remove this method. It is a view concern.
+  // TODO We should handle all analyzers here for efficiency.
+  getMaxValuesForCategories(): Map<string, number> {
+    const result: Map<string, number> = new Map();
+
+    // initialize across all categories
+    Array.from(this.categoriesByLabel.keys()).forEach((label) => {
+      result.set(label, 0);
+    });
+
+    Array.from(this.valuesByQuestion.values()).forEach(
+      (valuesForQuestionByOption) => {
+        const maxForThisQuestionByCategory = new Map<string, number>();
+
+        Array.from(valuesForQuestionByOption.values()).forEach(
+          (valuesByCategory) => {
+            Array.from(valuesByCategory.entries()).forEach(
+              ([category, value]) => {
+                maxForThisQuestionByCategory.set(
+                  category,
+                  Math.max(
+                    maxForThisQuestionByCategory.get(category) || 0,
+                    value,
+                  ),
+                );
+              },
+            );
+          },
+        );
+
+        Array.from(maxForThisQuestionByCategory.entries()).forEach(
+          ([category, value]) => {
+            result.set(category, (result.get(category) || 0) + value);
+          },
+        );
+      },
+    );
+
+    return result;
+  }
+
   countCategories(): number {
     return this.categoriesByLabel.size;
   }
