@@ -575,6 +575,20 @@ export class SurveyResponseRecord extends EventSourcedAggregateRoot {
       ?.optionLabel;
   }
 
+  getMaxValuesForAnalyzerCategories(
+    analyzerName: string,
+  ): Map<string, number> | undefined {
+    const target = this.survey.analyzersByName.get(analyzerName);
+
+    if (!target) {
+      return undefined;
+    }
+
+    const result = target.getMaxValuesForCategories();
+
+    return result;
+  }
+
   /**
    * A survey completion record should
    * - carry responses in the correct order

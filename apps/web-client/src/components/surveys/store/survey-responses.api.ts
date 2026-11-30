@@ -22,6 +22,7 @@ export interface ReportForSurveyResponse {
   name: string; // the report name, not the survey name
   categories: string[];
   valuesByCategory: Record<string, number>;
+  percentagesByCategory: Record<string, number>;
 }
 
 export interface SurveyResponseRecord {

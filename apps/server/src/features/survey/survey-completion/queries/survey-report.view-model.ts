@@ -35,6 +35,14 @@ export class SurveyReportViewModelClientDto {
   })
   valuesByCategory: Record<string, number>;
 
+  @LookupTable('number', {
+    label: 'values by category',
+    description:
+      // This is for report graphics generation
+      'percetnage of max value (across responses to all questions) for each category in this report',
+  })
+  percentagesByCategory: Record<string, number>;
+
   /**
    * TODO
    * generationTimestamp
@@ -57,6 +65,8 @@ export class SurveyReportViewModel {
    */
   valuesByCategory = new Map<string, number>();
 
+  maxValuesByCategory = new Map<string, number>();
+
   // unix time-stamp
   submissionTime?: number;
 
@@ -64,16 +74,20 @@ export class SurveyReportViewModel {
     name,
     categories,
     submissionTime,
+    maxValuesByCategory,
   }: {
     name: string;
     categories: string[];
     submissionTime?: number;
+    maxValuesByCategory: Map<string, number>;
   }) {
     this.name = name;
 
     this.categories = categories;
 
     this.submissionTime = submissionTime;
+
+    this.maxValuesByCategory = maxValuesByCategory;
 
     // Note that we currently use a builder pattern to set values. But this might shift when we go to event sourcing our views.
 
@@ -88,6 +102,7 @@ export class SurveyReportViewModel {
       name: this.name,
       categories: this.categories,
       valuesByCategory: deepConvertMapToObject(this.valuesByCategory),
+      percentagesByCategory: this.getPercentagesByCategory(),
     };
   }
 
@@ -99,5 +114,26 @@ export class SurveyReportViewModel {
     );
 
     return this;
+  }
+
+  getPercentagesByCategory(): Record<string, number> {
+    const percetnages = new Map<string, number>();
+
+    Array.from(this.valuesByCategory.entries()).forEach(
+      ([category, valueForCategory]) => {
+        const max = this.maxValuesByCategory.get(category);
+
+        if (!max || max === 0) {
+          percetnages.set(category, 0);
+
+          // this shouldn't happen
+          return;
+        }
+
+        percetnages.set(category, valueForCategory / max);
+      },
+    );
+
+    return deepConvertMapToObject(percetnages);
   }
 }

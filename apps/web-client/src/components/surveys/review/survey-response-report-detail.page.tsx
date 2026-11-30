@@ -7,6 +7,7 @@ import {
   makeSelectReportForSurveyResponseByResponseIdAndName,
   useFetchSurveyResponseByIdQuery,
 } from "../store/survey-responses.api";
+import { MedicineWheelSurveyReport } from "./custom-presenters";
 import { DefaultSurveyReportPresenter } from "./default-survey-report.presenter";
 
 export const SurveyResponseReportDetailPage = (): JSX.Element => {
@@ -39,6 +40,9 @@ export const SurveyResponseReportDetailPage = (): JSX.Element => {
     return <Loading />;
   }
 
-  // TODO Support rich reports for specific reports by name (e.g., Medicine Wheel)
+  if (report.name === "medicine wheel") {
+    return <MedicineWheelSurveyReport report={report} />;
+  }
+
   return <DefaultSurveyReportPresenter report={report} />;
 };
