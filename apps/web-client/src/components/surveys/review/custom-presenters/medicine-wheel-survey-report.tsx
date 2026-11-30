@@ -84,21 +84,35 @@ export const MedicineWheelSurveyReport = ({
       return;
     }
 
-    const x = canvas.width / 2;
+    const centerX = canvas.width / 2;
 
-    const y = canvas.height / 2;
+    const centerY = canvas.height / 2;
 
-    fill(ctx, 0, 2.0 * Math.PI, { x, y }, Math.min(x, y), "#bfdebf");
+    fill(
+      ctx,
+      0,
+      2.0 * Math.PI,
+      { x: centerX, y: centerY },
+      Math.min(centerX, centerY),
+      "#bfdebf",
+    );
 
     // TODO pull fill color from a theme
-    fill(ctx, 0, red * QUARTER_CIRCLE_ANGLE, { x, y }, Math.min(x, y), "red");
+    fill(
+      ctx,
+      0,
+      red * QUARTER_CIRCLE_ANGLE,
+      { x: centerX, y: centerY },
+      Math.min(centerX, centerY),
+      "red",
+    );
 
     fill(
       ctx,
       QUARTER_CIRCLE_ANGLE,
       black * QUARTER_CIRCLE_ANGLE,
-      { x, y },
-      Math.min(x, y),
+      { x: centerX, y: centerY },
+      Math.min(centerX, centerY),
       "black",
     );
 
@@ -106,8 +120,8 @@ export const MedicineWheelSurveyReport = ({
       ctx,
       2 * QUARTER_CIRCLE_ANGLE,
       white * QUARTER_CIRCLE_ANGLE,
-      { x, y },
-      Math.min(x, y),
+      { x: centerX, y: centerY },
+      Math.min(centerX, centerY),
       "white",
     );
 
@@ -115,8 +129,8 @@ export const MedicineWheelSurveyReport = ({
       ctx,
       3 * QUARTER_CIRCLE_ANGLE,
       yellow * QUARTER_CIRCLE_ANGLE,
-      { x, y },
-      Math.min(x, y),
+      { x: centerX, y: centerY },
+      Math.min(centerX, centerY),
       "yellow",
     );
   }, [canvasRef, report]);
