@@ -2,6 +2,13 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 103
+In this PR, we add a UI e2e test of a draft Employee Evaluation survey. This survey consists of 4 blocks of questions, each of which targets a different
+quadrant of a Medicine Wheel. Each block is flat, i.e., there are no follow-up questions. In the future, we will support making a survey's reports visible to a participant immediately upon completion.
+
+Also, note that for now employees will complete this survey anonymously,
+print the result, and send this to their supervisor. In the future, the survey will target an Employee as a Participant. At this point, we may support allowing employees and the supervisor (survey request initiatior subject to permissions) to interactively review the survey.
+
 ## 102
 In this PR, we update our test of the client detail's admin UX to ensure that the "community" is not rendered whenever the
 client is known to be non-indigenous. We also tweak some details of this test to avoid the need to modify any tests in
