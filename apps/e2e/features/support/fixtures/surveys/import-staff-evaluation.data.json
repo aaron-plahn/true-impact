@@ -1,0 +1,2139 @@
+{
+    "type": "IMPORT_SURVEY",
+    "payload": {
+        "name": {
+            "text": "DSS Staff Evaluation 2026 Draft"
+        },
+        "questions": [
+            {
+                "label": "Y1",
+                "prompt": "I solve problems independently and request support or feedback when needed.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y2",
+                "prompt": "I maintain professionalism in high-pressure situations.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y3",
+                "prompt": "I accept change and support the agency and my coworkers in times of change.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y4",
+                "prompt": "I treat coworkers, community members, and partners with respect, kindness, and patience.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y5",
+                "prompt": "I resolve conﬂicts with my coworkers or clients as they arise.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y6",
+                "prompt": "I am aware of how my words and actions affect others and take responsibility when harm occurs.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y7",
+                "prompt": "I listen with an open mind, especially when perspectives differ from my own.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y8",
+                "prompt": "I contribute to a safe and supportive workplace where people feel valued.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y9",
+                "prompt": "I am aware of how my actions affect others and take responsibility when harm occurs.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y10",
+                "prompt": "I give and receive feedback in a good way.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y11",
+                "prompt": "I listen with an open mind and make corrections when needed.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "Y12",
+                "prompt": "I follow instructions, asking for clariﬁcation when needed.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "yellow": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R1",
+                "prompt": "I manage my workload in a way that supports balance and long-term wellness.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R2",
+                "prompt": "I use my time wisely to maximize working hours.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R3",
+                "prompt": "I maintain clear boundaries between work and home.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R4",
+                "prompt": "I recognize when I am feeling stressed or overwhelmed.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R5",
+                "prompt": "I take responsibility for my self-care and ask for support when I need it.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R6",
+                "prompt": "I use available employee supports, beneﬁts, and privileges in a healthy way.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R7",
+                "prompt": "I take my breaks each day.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R8",
+                "prompt": "I maintain a clean and ergonomic workspace.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R9",
+                "prompt": "My work practices support safety for myself, my coworkers, and the community.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R10",
+                "prompt": "I respect the physical needs and boundaries of myself and others in the workplace.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "R11",
+                "prompt": "I contribute to the neatness of common areas.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "red": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B1",
+                "prompt": "I understand my role and responsibilities within the Agency and can perform the duties required.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B2",
+                "prompt": "I ﬁnd my work meaningful.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B3",
+                "prompt": "I feel valued and appreciated by the Agency and my coworkers.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B4",
+                "prompt": "I take initiative to advance team and organizational goals.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B5",
+                "prompt": "I seek to learn from others, including Elders, Knowledge Keepers, coworkers, and community.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B6",
+                "prompt": "I am open to new ways of thinking and doing.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B7",
+                "prompt": "I am willing to help implement new ideas, policies, and people.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B8",
+                "prompt": "I apply what I learn to improve my work and support the organization's goals.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B9",
+                "prompt": "I follow through on tasks and deliver the work promised.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B10",
+                "prompt": "I meet deadlines and complete tasks on time.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "B11",
+                "prompt": "I share knowledge in a respectful way that supports the whole team.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "black": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W1",
+                "prompt": "I understand how my work contributes to the Agency's purpose and community wellbeing.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W2",
+                "prompt": "I practice professionalism in my behaviour, language, and appearance.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W3",
+                "prompt": "I represent the agency in a positive way.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W4",
+                "prompt": "My actions at work reﬂect the Agency's core values of respect, balance, equality, professionalism, and teamwork.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W5",
+                "prompt": "I attend Agency & community events to build trust and familiarity with the people we serve.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W6",
+                "prompt": "I contribute to a respectful environment and practice kindness in the workplace.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W7",
+                "prompt": "I feel connected to the organization's vision and to the people we serve.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W8",
+                "prompt": "I approach work with a lens of \"service to others\".",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W9",
+                "prompt": "I strive to do my work in a good way, even when challenges arise.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W10",
+                "prompt": "I lead others by setting a good example.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W11",
+                "prompt": "I respect cultural teachings and protocols within the workplace.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "label": "W12",
+                "prompt": "I actively engage in my own healing and self- reﬂection to support my work with the Nations we serve.",
+                "options": [
+                    {
+                        "label": "a",
+                        "text": "Never",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 1
+                            }
+                        }
+                    },
+                    {
+                        "label": "b",
+                        "text": "Sometimes",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 2
+                            }
+                        }
+                    },
+                    {
+                        "label": "c",
+                        "text": "Often",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 3
+                            }
+                        }
+                    },
+                    {
+                        "label": "d",
+                        "text": "Always",
+                        "flags": [],
+                        "valuesByAnalyzerName": {
+                            "medicine wheel": {
+                                "white": 4
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "analyzers": [
+            {
+                "name": {
+                    "text": "medicine wheel"
+                },
+                "categories": [
+                    "red",
+                    "white",
+                    "yellow",
+                    "black"
+                ]
+            }
+        ]
+    }
+}
