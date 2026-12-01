@@ -2,6 +2,9 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 105
+In this PR, we limit the view for a completed survey to only the chosen responses. This is based on user feedback in our most recent demo.
+
 ## 104
 In this PR we add custom presentation logic for survey reports when the "Medicine Wheel" analyzer has been configured.
 
