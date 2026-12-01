@@ -1,3 +1,4 @@
+import { TextField } from "@mui/material";
 import { JSX } from "react/jsx-runtime";
 
 export interface DatePickerProps {
@@ -20,18 +21,37 @@ export const DatePicker = ({
   const id = `${name}-input`;
 
   return (
-    <label htmlFor={id}>
-      {label}
-      <input
-        type="date"
-        id={id}
-        data-testid={`${name}-input`}
-        required={Boolean(isRequired)}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      />
-    </label>
+    <TextField
+      id={id}
+      label={label}
+      type="date"
+      data-testid={`${name}-input`}
+      required={Boolean(isRequired)}
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
+        },
+      }}
+    />
   );
+
+  // return (
+  //   <label htmlFor={id}>
+  //     {label}
+  //     <input
+  //       type="date"
+  //       id={id}
+  //       data-testid={`${name}-input`}
+  //       required={Boolean(isRequired)}
+  //       value={value}
+  //       onChange={(e) => {
+  //         onChange(e.target.value);
+  //       }}
+  //     />
+  //   </label>
+  // );
 };
