@@ -1,3 +1,5 @@
+import { Divider } from "@mui/material";
+import { Box } from "@mui/system";
 import { useState } from "react";
 import { JSX } from "react/jsx-runtime";
 import { TISduiFormField } from "../../../shared/dynamic-form-field";
@@ -29,28 +31,38 @@ export const DynamicForm = ({
   const [formState, setFormState] = useState<Record<string, unknown>>(context);
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-
+    <Box
+      component="form"
+      sx={{
+        maxWidth: 400,
+        width: "100%",
+        display: "grid",
+        gap: 2,
+        mx: "auto",
+        mt: 4,
+        px: 2,
+      }}
+      onSubmit={() => {
         onSubmit(formState);
       }}
     >
-      {/* stack? */}
       {fields.map((field) => {
         return (
-          <DynamicFormField
-            {...field}
-            onChange={(newValue) => {
-              setFormState({
-                ...formState,
-                [field.name]: newValue,
-              });
-            }}
-          />
+          <>
+            <DynamicFormField
+              {...field}
+              onChange={(newValue) => {
+                setFormState({
+                  ...formState,
+                  [field.name]: newValue,
+                });
+              }}
+            />
+            <Divider />
+          </>
         );
       })}
       <button type="submit">{label}</button>
-    </form>
+    </Box>
   );
 };
