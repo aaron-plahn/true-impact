@@ -88,6 +88,16 @@ export const DynamicSelector = ({
       );
     }
 
+    if (e.key === "ArrowUp") {
+      setHighlightedIndex((n) => {
+        if (typeof n !== "number" || n === 0) {
+          return results.length - 1;
+        }
+
+        return n - 1;
+      });
+    }
+
     // `0` is "truthy" for the purposes of this check
     if (e.key === "Enter" && typeof highlightendIndex == "number") {
       console.log({ newEntityId: results[highlightendIndex].id });
@@ -146,6 +156,7 @@ export const DynamicSelector = ({
                 style={{
                   backgroundColor:
                     index === highlightendIndex ? "#1976d2" : "white",
+                  listStyleType: "none",
                 }}
               >
                 {r.label}

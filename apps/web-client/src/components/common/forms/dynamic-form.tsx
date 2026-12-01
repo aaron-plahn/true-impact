@@ -45,6 +45,8 @@ export const DynamicForm = ({
       onSubmit={() => {
         onSubmit(formState);
       }}
+      // Should we have a test for this? It was really annoying when it was on.
+      autoComplete="off"
     >
       {fields.map((field) => {
         return (

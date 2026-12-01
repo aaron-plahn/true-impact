@@ -73,6 +73,7 @@ export const NewClientPage = () => {
             navigate(`/clients/${result.data.id}`);
           }
         }}
+        autoComplete="off"
       >
         <TextInputField
           name={"firstName"}
