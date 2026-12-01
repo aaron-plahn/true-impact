@@ -1,3 +1,4 @@
+import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import { JSX } from "react/jsx-runtime";
 
 interface SelectOneOptionProps {
@@ -26,29 +27,31 @@ export const SelectOne = ({
 }: SelectOneProps): JSX.Element => {
   const id = `${name}-input`;
 
+  const labelId = `${id}-label`;
+
   return (
-    <label htmlFor={id}>
-      {label}
-      <select
+    <FormControl fullWidth>
+      <InputLabel id={labelId}>{label}</InputLabel>
+      <Select
+        labelId={labelId}
         id={id}
-        required={Boolean(isRequired)}
-        data-testid={id}
         value={value}
+        label={label}
         onChange={(e) => {
           onChange(e.target.value);
         }}
+        required={isRequired}
       >
         {options.map((o, index) => (
-          // the first option is selected by default
-          <option
+          <MenuItem
             selected={index === 0}
-            key={`${name}-${o.value}`}
             value={o.value}
+            key={`${name}-${o.value}`}
           >
             {o.label}
-          </option>
+          </MenuItem>
         ))}
-      </select>
-    </label>
+      </Select>
+    </FormControl>
   );
 };
