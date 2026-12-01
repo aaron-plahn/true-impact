@@ -22,12 +22,16 @@ export const TextInputField = ({
   return (
     <TextField
       id={id}
-      data-testid={`${name}-input`}
       label={label}
       required={isRequired}
       value={value}
       onChange={(e) => {
         onChange(e.target.value);
+      }}
+      slotProps={{
+        htmlInput: {
+          "data-testid": `${name}-input`,
+        },
       }}
     />
   );

@@ -25,13 +25,15 @@ export const DatePicker = ({
       id={id}
       label={label}
       type="date"
-      data-testid={`${name}-input`}
       required={Boolean(isRequired)}
       value={value}
       onChange={(e) => {
         onChange(e.target.value);
       }}
       slotProps={{
+        htmlInput: {
+          "data-testid": `${name}-input`,
+        },
         inputLabel: {
           shrink: true,
         },

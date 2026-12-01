@@ -30,7 +30,7 @@ export const SelectOne = ({
   const labelId = `${id}-label`;
 
   return (
-    <FormControl fullWidth>
+    <FormControl fullWidth data-testid={`${name}-input`}>
       <InputLabel id={labelId}>{label}</InputLabel>
       <Select
         labelId={labelId}
@@ -47,6 +47,11 @@ export const SelectOne = ({
             selected={index === 0}
             value={o.value}
             key={`${name}-${o.value}`}
+            /**
+             * This is a huge hack. Ideally, MUI would render it's `Select` using actual `select` and `option` elements. This
+             * would allow us to use web-native `wdio` selectors for our e2e tests.
+             */
+            data-testid={`${name}-option-with-label-${o.label}`}
           >
             {o.label}
           </MenuItem>

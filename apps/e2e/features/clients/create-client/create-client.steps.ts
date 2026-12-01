@@ -82,7 +82,13 @@ When(
   async (fieldName, chosenOptionLabel) => {
     const targetFormField = $(`[data-testid="${fieldName}-input"]`);
 
-    await targetFormField.selectByVisibleText(chosenOptionLabel);
+    await targetFormField.click();
+
+    const option = $(
+      `[data-testid="${fieldName}-option-with-label-${chosenOptionLabel}"]`,
+    );
+
+    await option.click();
   },
 );
 
@@ -145,3 +151,6 @@ Then(
     );
   },
 );
+
+// isIndigenous-option-with-label-unknown
+// isIndigenous-option-with-label-unknown

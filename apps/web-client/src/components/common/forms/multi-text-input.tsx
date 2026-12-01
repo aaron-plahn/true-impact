@@ -20,12 +20,16 @@ export const MultiTextInput = ({
     <TextField
       label={label}
       key={`${name}-multi-text-input`}
-      data-testid={`${name}-input`}
       value={values.join(" ")}
       onChange={(e) => {
         const newValues = (e.target.value || "").split(WORD_SEPARATOR);
 
         onChange(newValues);
+      }}
+      slotProps={{
+        htmlInput: {
+          "data-testid": `${name}-input`,
+        },
       }}
     />
   );
