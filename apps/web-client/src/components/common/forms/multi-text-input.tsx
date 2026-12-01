@@ -1,3 +1,4 @@
+import { TextField } from "@mui/material";
 import { JSX } from "react/jsx-runtime";
 
 const WORD_SEPARATOR = " ";
@@ -16,19 +17,16 @@ export const MultiTextInput = ({
   values,
 }: MultiTextInputProps): JSX.Element => {
   return (
-    <label>
-      {label}
-      <input
-        key={`${name}-multi-text-input`}
-        data-testid={`${name}-input`}
-        type="text"
-        value={values.join(" ")}
-        onChange={(e) => {
-          const newValues = (e.target.value || "").split(WORD_SEPARATOR);
+    <TextField
+      label={label}
+      key={`${name}-multi-text-input`}
+      data-testid={`${name}-input`}
+      value={values.join(" ")}
+      onChange={(e) => {
+        const newValues = (e.target.value || "").split(WORD_SEPARATOR);
 
-          onChange(newValues);
-        }}
-      ></input>
-    </label>
+        onChange(newValues);
+      }}
+    />
   );
 };
