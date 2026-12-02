@@ -40,20 +40,4 @@ export const DatePicker = ({
       }}
     />
   );
-
-  // return (
-  //   <label htmlFor={id}>
-  //     {label}
-  //     <input
-  //       type="date"
-  //       id={id}
-  //       data-testid={`${name}-input`}
-  //       required={Boolean(isRequired)}
-  //       value={value}
-  //       onChange={(e) => {
-  //         onChange(e.target.value);
-  //       }}
-  //     />
-  //   </label>
-  // );
 };

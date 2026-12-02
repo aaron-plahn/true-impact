@@ -34,8 +34,6 @@ export const DynamicSelector = ({
 
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {});
-
   useEffect(() => {
     fetch(`${config.API_URL}${searchUrl}`, {
       headers: {
@@ -152,7 +150,15 @@ export const DynamicSelector = ({
                   setSearchText(r.label);
                 }}
                 // TODO Can't we set a class or do this by some other means?
-                // TODO Pull the color from a theme. Maybe we should just use MUI form elements.
+                // TODO Pull the color from a theme.
+                /**
+                 * We decided not to use MUI's `Select` for the implementation of this
+                 * searchable list. This is because the React abstractions around the `Select`
+                 * state made opening the list on search result rather awkward.
+                 *
+                 * We could use non-form MUI elements to make the list itself look
+                 * more consistent with the other form elements.
+                 */
                 style={{
                   backgroundColor:
                     index === highlightendIndex ? "#1976d2" : "white",
