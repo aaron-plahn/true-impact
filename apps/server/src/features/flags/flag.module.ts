@@ -1,8 +1,12 @@
+import { ClientKafka } from '@nestjs/microservices';
+import { lastValueFrom } from 'rxjs';
+import { KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
 import { AuthModule } from '../../auth/auth.module';
 import { InMemoryQueryRepository } from '../../common/persistence';
 import {
   CommandHandlerService,
+  DomainEvent,
   EVENT_REPOSITORY_INJECTION_TOKEN,
   EventSourcedCommandRepository,
   IEventRepository,
@@ -12,6 +16,7 @@ import { UserModule } from '../users/user.module';
 import {
   CreateFlag,
   FlagCreated,
+  FlagCreatedEventConsumer,
   FlagRelabelled,
   RelabelFlag,
   RelabelFlagCommandHandler,
@@ -29,7 +34,7 @@ import { Flag } from './models';
 import { FlagQueryService, FlagViewModel } from './queries';
 
 @Module({
-  imports: [UserModule, AuthModule],
+  imports: [UserModule, AuthModule, KafkaModule],
   providers: [
     FlagQueryService,
     // commands
@@ -68,7 +73,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
     },
     {
       provide: CommandHandlerService,
-      useFactory: (moduleRef: ModuleRef) => {
+      useFactory: (moduleRef: ModuleRef, kafkaClient: ClientKafka) => {
         const commandHandlerService = new CommandHandlerService(
           {
             resolve(injectionToken) {
@@ -77,8 +82,10 @@ import { FlagQueryService, FlagViewModel } from './queries';
           },
           // TODO FlagEventsGateway
           {
-            publishEvent: (_e) => {
-              return Promise.resolve();
+            publishEvent: (e: DomainEvent) => {
+              // promisify the observable
+              // TODO Do we want to use rxjs for our event publisher API?
+              return lastValueFrom(kafkaClient.emit(e.type, e.payload));
             },
           },
         );
@@ -95,10 +102,11 @@ import { FlagQueryService, FlagViewModel } from './queries';
 
         return commandHandlerService;
       },
-      inject: [ModuleRef],
+      // TODO no magic string for kafka service
+      inject: [ModuleRef, 'KAFKA_SERVICE'],
     },
   ],
   exports: [FLAG_VALIDATION_SERVICE_INJECTION_TOKEN, FlagQueryService],
-  controllers: [FlagController],
+  controllers: [FlagController, FlagCreatedEventConsumer],
 })
 export class FlagModule {}

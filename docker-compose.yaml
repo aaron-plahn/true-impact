@@ -102,6 +102,7 @@ services:
       # These are additional settings only required in the CI
       - WEB_CONCURRENCY=1
       - PM2_WORKERS=1
+      - KAFKA_BROKERS=kafka:29092
     ports:
       - ${API_PORT}:${API_PORT}
     depends_on:
@@ -109,6 +110,9 @@ services:
         condition: service_healthy
       supertokens:
         condition: service_healthy
+      # TODO diagnose this
+      # kafka:
+      #   condition: service_healthy
     networks:
       - app_network
     healthcheck:

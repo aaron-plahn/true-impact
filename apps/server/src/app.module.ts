@@ -8,6 +8,7 @@ import { FlagModule } from './features/flags/flag.module';
 import { GroupProgramModule } from './features/group-programs/domain/group-program.module';
 import { SurveyModule } from './features/survey/survey.module';
 import { UserModule } from './features/users/user.module';
+import { KafkaModule } from './kafka/kafka.module';
 import { CryptographyModule } from './libs/auth';
 import {
   ConfigModule,
@@ -31,6 +32,7 @@ console.log(`Loading NestJS configuration for environment: ${nodeEnv}`);
       envFilePath: [`.env.${nodeEnv}`, `../../.env.${nodeEnv}`],
     }),
     PostgresModule.forRootAsync(),
+    KafkaModule,
     AuthModule.forRootAsync({
       imports: [], // [ConfigModule?]
       useFactory: (configService: ConfigService) => {

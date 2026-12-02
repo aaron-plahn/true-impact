@@ -42,6 +42,10 @@ export class CreateFlagCommandHandler implements ICommandHandler<CreateFlag> {
 
     const persistenceResult = await this.repository.create(buildResult);
 
+    if (!(persistenceResult instanceof Error)) {
+      Object.assign(persistenceResult, { events: buildResult.eventHistory });
+    }
+
     return persistenceResult;
   }
 }

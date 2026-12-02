@@ -1,4 +1,5 @@
 // TODO wrap NestJS Swagger?
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { SuperTokensExceptionFilter } from 'supertokens-nestjs';
 import supertokens from 'supertokens-node';
@@ -8,6 +9,19 @@ import { ConfigService, NestFactory } from './libs/framework';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.KAFKA,
+    options: {
+      client: {
+        clientId: 'nestjs-consumer',
+        brokers: [process.env.KAFA_BROKERS || 'kafka:29092'],
+      },
+      consumer: {
+        groupId: 'flag-consumer-group',
+      },
+    },
+  });
 
   const configService = app.get(ConfigService);
 
@@ -59,6 +73,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, documentFactory);
 
   app.enableShutdownHooks();
+
+  await app.startAllMicroservices();
 
   await app.listen(NODE_PORT);
 
