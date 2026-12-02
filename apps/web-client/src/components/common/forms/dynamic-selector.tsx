@@ -116,7 +116,7 @@ export const DynamicSelector = ({
 
   return (
     <div>
-      {/* TODO USE MUI INPUT HERE */}
+      {/* TODO We may want to use a MUI input here for presentation */}
       <input
         required={Boolean(isRequired)}
         id={`${name}-input`}
