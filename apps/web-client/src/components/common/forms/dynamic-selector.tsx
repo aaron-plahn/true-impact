@@ -20,7 +20,11 @@ export const DynamicSelector = ({
 }: DynamicSelectorProps): JSX.Element => {
   const [searchText, setSearchText] = useState<string>("");
 
-  const [communityId, setCommunityId] = useState<string | undefined>(undefined);
+  const [entityId, setEntityId] = useState<string | undefined>(undefined);
+
+  const [highlightendIndex, setHighlightedIndex] = useState<number | undefined>(
+    undefined,
+  );
 
   const debouncedSearchText = useDebounce(searchText, 500);
 
@@ -74,8 +78,44 @@ export const DynamicSelector = ({
     );
   }
 
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      setHighlightedIndex((n) =>
+        // on first press, we highlight the 0th element
+        typeof n === "number" ? (n + 1) % results.length : 0,
+      );
+    }
+
+    if (e.key === "ArrowUp") {
+      setHighlightedIndex((n) => {
+        // on first press, highlight the last element
+        if (typeof n !== "number" || n === 0) {
+          return results.length - 1;
+        }
+
+        return n - 1;
+      });
+    }
+
+    // `0` is "truthy" for the purposes of this check
+    if (e.key === "Enter" && typeof highlightendIndex == "number") {
+      const selectedEntity = results[highlightendIndex];
+
+      e.preventDefault();
+
+      setEntityId(selectedEntity.id);
+
+      onChange(selectedEntity.id);
+
+      setHighlightedIndex(undefined);
+
+      setSearchText(selectedEntity.label);
+    }
+  };
+
   return (
     <div>
+      {/* TODO We may want to use a MUI input here for presentation */}
       <input
         required={Boolean(isRequired)}
         id={`${name}-input`}
@@ -84,25 +124,44 @@ export const DynamicSelector = ({
         value={searchText}
         onChange={(e) => {
           // clear selection
-          setCommunityId(undefined);
+          setEntityId(undefined);
 
           onChange(undefined);
 
           setSearchText(e.target.value);
         }}
+        onKeyDown={(e) => {
+          // @ts-expect-error Why do React generics never line up?
+          handleKeyDown(e);
+        }}
       />
       <ul data-testid={`${name}-selection-menu`}>
-        {!communityId
-          ? (results || []).map((r) => (
+        {!entityId
+          ? (results || []).map((r, index) => (
               <li
                 data-testid={`${name}-option-${r.label}`}
                 key={r.id}
                 onClick={() => {
-                  setCommunityId(r.id);
+                  setEntityId(r.id);
 
                   onChange(r.id);
 
                   setSearchText(r.label);
+                }}
+                // TODO Can't we set a class or do this by some other means?
+                // TODO Pull the color from a theme.
+                /**
+                 * We decided not to use MUI's `Select` for the implementation of this
+                 * searchable list. This is because the React abstractions around the `Select`
+                 * state made opening the list on search result rather awkward.
+                 *
+                 * We could use non-form MUI elements to make the list itself look
+                 * more consistent with the other form elements.
+                 */
+                style={{
+                  backgroundColor:
+                    index === highlightendIndex ? "#1976d2" : "white",
+                  listStyleType: "none",
                 }}
               >
                 {r.label}

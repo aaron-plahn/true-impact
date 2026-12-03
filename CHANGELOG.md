@@ -2,6 +2,9 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 106
+In this PR, we improve the visual design of forms in the web client.
+
 ## 105
 In this PR, we limit the view for a completed survey to only the chosen responses. This is based on user feedback in our most recent demo.
 

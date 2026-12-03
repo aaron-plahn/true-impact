@@ -82,7 +82,20 @@ When(
   async (fieldName, chosenOptionLabel) => {
     const targetFormField = $(`[data-testid="${fieldName}-input"]`);
 
-    await targetFormField.selectByVisibleText(chosenOptionLabel);
+    await targetFormField.click();
+
+    /**
+     * Ideally, we would use select by visible text. We elected to use MUI's `Select`
+     * for consistent styling. The downside is that MUI doesn't use a native HTML `select` element
+     * to implement this. As a result, we can't use idiomatic html-based selectors in our assertion.
+     * As long as we sneak the label into the `data-testid` in any future refactored implementation,
+     * this test shouldn't require maintenance.
+     */
+    const option = $(
+      `[data-testid="${fieldName}-option-with-label-${chosenOptionLabel}"]`,
+    );
+
+    await option.click();
   },
 );
 

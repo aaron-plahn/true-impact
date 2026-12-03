@@ -1,3 +1,5 @@
+import { TextField } from "@mui/material";
+
 interface TextInputFieldProps {
   name: string;
   label: string;
@@ -18,18 +20,19 @@ export const TextInputField = ({
   const id = `${name}-input`;
 
   return (
-    <label htmlFor={id}>
-      {label}
-      <input
-        type="text"
-        id={id}
-        data-testid={`${name}-input`}
-        required={Boolean(isRequired)}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      ></input>
-    </label>
+    <TextField
+      id={id}
+      label={label}
+      required={isRequired}
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      slotProps={{
+        htmlInput: {
+          "data-testid": `${name}-input`,
+        },
+      }}
+    />
   );
 };
