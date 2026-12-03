@@ -81,13 +81,14 @@ export const DynamicSelector = ({
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       setHighlightedIndex((n) =>
-        // If the highlighted index is not yet set, default it to 0
+        // on first press, we highlight the 0th element
         typeof n === "number" ? (n + 1) % results.length : 0,
       );
     }
 
     if (e.key === "ArrowUp") {
       setHighlightedIndex((n) => {
+        // on first press, highlight the last element
         if (typeof n !== "number" || n === 0) {
           return results.length - 1;
         }
@@ -98,8 +99,6 @@ export const DynamicSelector = ({
 
     // `0` is "truthy" for the purposes of this check
     if (e.key === "Enter" && typeof highlightendIndex == "number") {
-      console.log({ newEntityId: results[highlightendIndex].id });
-
       const selectedEntity = results[highlightendIndex];
 
       e.preventDefault();
