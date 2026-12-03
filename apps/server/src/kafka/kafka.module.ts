@@ -1,12 +1,14 @@
 import { ClientsModule, KafkaOptions, Transport } from '@nestjs/microservices';
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
+import { KafkaAdminService } from './kafka-admin.service';
+
+export const KAFKA_SERVICE_INJECTION_TOKEN = 'KAFKA_SERVICE';
 
 @Module({
   imports: [
     ClientsModule.registerAsync([
       {
-        // This is the injection token. TODO export a const
-        name: 'KAFKA_SERVICE',
+        name: KAFKA_SERVICE_INJECTION_TOKEN,
         imports: [ConfigModule],
         useFactory: (configService: ConfigService) => {
           const dynamicOptions: KafkaOptions = {
@@ -16,6 +18,13 @@ import { ConfigModule, ConfigService, Module } from '../libs/framework';
                 // TODO rename this
                 clientId: 'nestjs-producer',
                 brokers: [configService.getOrThrow<string>('KAFKA_BROKERS')],
+              },
+              producer: {
+                allowAutoTopicCreation: true,
+              },
+              consumer: {
+                groupId: 'app-consumer-group',
+                allowAutoTopicCreation: true,
               },
               /**
                * If we ever deploy event consumers independently from the producer
@@ -33,7 +42,8 @@ import { ConfigModule, ConfigService, Module } from '../libs/framework';
       },
     ]),
   ],
+  providers: [KafkaAdminService],
   //   TODO We should alias this to avoid confusion with our internal `ClientModule`, or else rename the latter.
-  exports: [ClientsModule],
+  exports: [ClientsModule, KafkaAdminService],
 })
 export class KafkaModule {}

@@ -10,20 +10,24 @@ import { ConfigService, NestFactory } from './libs/framework';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const configService = app.get(ConfigService);
+
+  // TODO String.split(',') -> string[]
+  const KAFKA_BROKERS = configService.getOrThrow<string>('KAFKA_BROKERS');
+
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.KAFKA,
     options: {
       client: {
         clientId: 'nestjs-consumer',
-        brokers: [process.env.KAFA_BROKERS || 'kafka:29092'],
+        // TODO use config here
+        brokers: [KAFKA_BROKERS],
       },
       consumer: {
         groupId: 'flag-consumer-group',
       },
     },
   });
-
-  const configService = app.get(ConfigService);
 
   // TODO the config service isn't picking this up from the .env when using the npm script `start`
   const NODE_PORT = configService.get<number>('API_PORT', 3001);
@@ -73,6 +77,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, documentFactory);
 
   app.enableShutdownHooks();
+
+  await app.init();
 
   await app.startAllMicroservices();
 

@@ -1,6 +1,6 @@
 import { ClientKafka } from '@nestjs/microservices';
 import { lastValueFrom } from 'rxjs';
-import { KafkaModule } from 'src/kafka';
+import { KAFKA_SERVICE_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
 import { AuthModule } from '../../auth/auth.module';
 import { InMemoryQueryRepository } from '../../common/persistence';
@@ -83,8 +83,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
           // TODO FlagEventsGateway
           {
             publishEvent: (e: DomainEvent) => {
-              // promisify the observable
-              // TODO Do we want to use rxjs for our event publisher API?
+              // We promisify the Observable because we find promises easier to reason about and especially to debug
               return lastValueFrom(kafkaClient.emit(e.type, e.payload));
             },
           },
@@ -103,7 +102,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
         return commandHandlerService;
       },
       // TODO no magic string for kafka service
-      inject: [ModuleRef, 'KAFKA_SERVICE'],
+      inject: [ModuleRef, KAFKA_SERVICE_INJECTION_TOKEN],
     },
   ],
   exports: [FLAG_VALIDATION_SERVICE_INJECTION_TOKEN, FlagQueryService],
