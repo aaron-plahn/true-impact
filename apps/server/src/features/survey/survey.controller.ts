@@ -191,7 +191,6 @@ export class SurveyController implements OnModuleInit {
 
         if (accessTokenPayload?.subject) {
           throw new TrueImpactError(
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
             `The previous session for attempt ${accessTokenPayload.subject.id} was not cleared ahead of starting survey ${result.id}`,
           );
         }
@@ -365,7 +364,7 @@ export class SurveyController implements OnModuleInit {
     }
 
     // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+
     await this.surveyQueryService.surveyCommandRepository.clear(
       SURVEY_AGGREGATE_TYPE,
     );

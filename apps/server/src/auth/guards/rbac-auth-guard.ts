@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Request } from 'express';
 import * as supertokensRecipeSession from 'supertokens-node/recipe/session';

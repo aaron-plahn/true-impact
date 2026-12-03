@@ -1,4 +1,9 @@
-import { ClientsModule, KafkaOptions, Transport } from '@nestjs/microservices';
+import {
+  KafkaOptions,
+  // Not to be confused with our (domain) `ClientModule`
+  ClientsModule as MicroserviceClientsModule,
+  Transport,
+} from '@nestjs/microservices';
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
 import { KafkaAdminService } from './kafka-admin.service';
 
@@ -6,7 +11,7 @@ export const KAFKA_SERVICE_INJECTION_TOKEN = 'KAFKA_SERVICE';
 
 @Module({
   imports: [
-    ClientsModule.registerAsync([
+    MicroserviceClientsModule.registerAsync([
       {
         name: KAFKA_SERVICE_INJECTION_TOKEN,
         imports: [ConfigModule],
@@ -43,7 +48,6 @@ export const KAFKA_SERVICE_INJECTION_TOKEN = 'KAFKA_SERVICE';
     ]),
   ],
   providers: [KafkaAdminService],
-  //   TODO We should alias this to avoid confusion with our internal `ClientModule`, or else rename the latter.
-  exports: [ClientsModule, KafkaAdminService],
+  exports: [MicroserviceClientsModule, KafkaAdminService],
 })
 export class KafkaModule {}
