@@ -31,6 +31,8 @@ export class KafkaAdminService implements OnModuleInit {
           /**
            * TODO We should change this to FLAG_AGGREGATE_TYPE to ensure that all flag
            * events are received in-order.
+           *
+           * Also, we will have to handle event handler registration per-feature, pattern-matching, and routing.
            */
           topic: 'FLAG_CREATED',
         },

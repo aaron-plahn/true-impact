@@ -20,11 +20,10 @@ async function bootstrap() {
     options: {
       client: {
         clientId: 'nestjs-consumer',
-        // TODO use config here
         brokers: [KAFKA_BROKERS],
       },
       consumer: {
-        groupId: 'flag-consumer-group',
+        groupId: 'app-consumer-group',
       },
     },
   });
