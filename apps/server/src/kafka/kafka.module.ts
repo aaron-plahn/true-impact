@@ -5,9 +5,8 @@ import {
   Transport,
 } from '@nestjs/microservices';
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
+import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
 import { KafkaAdminService } from './kafka-admin.service';
-
-export const KAFKA_SERVICE_INJECTION_TOKEN = 'KAFKA_SERVICE';
 
 @Module({
   imports: [

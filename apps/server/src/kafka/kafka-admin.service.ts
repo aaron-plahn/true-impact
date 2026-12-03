@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 import { Kafka } from 'kafkajs';
-import { KAFKA_SERVICE_INJECTION_TOKEN } from './kafka.module';
+import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
 
 @Injectable()
 export class KafkaAdminService implements OnModuleInit {
