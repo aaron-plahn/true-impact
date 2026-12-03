@@ -1,22 +1,35 @@
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { Module } from '../libs/framework';
+import { ClientsModule, KafkaOptions, Transport } from '@nestjs/microservices';
+import { ConfigModule, ConfigService, Module } from '../libs/framework';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         // This is the injection token. TODO export a const
         name: 'KAFKA_SERVICE',
-        transport: Transport.KAFKA,
-        options: {
-          client: {
-            clientId: 'nestjs-producer',
-            // TODO Inject the config
-            brokers: [process.env.KAFKA_BROKERS || 'localhost:9092'],
-          },
-          //   TODO Do we want this?
-          //   producerOnlyMode: true,
+        imports: [ConfigModule],
+        useFactory: (configService: ConfigService) => {
+          const dynamicOptions: KafkaOptions = {
+            transport: Transport.KAFKA,
+            options: {
+              client: {
+                // TODO rename this
+                clientId: 'nestjs-producer',
+                brokers: [configService.getOrThrow<string>('KAFKA_BROKERS')],
+              },
+              /**
+               * If we ever deploy event consumers independently from the producer
+               * (i.e. use CQRS to independently scale the read from the write layer),
+               * we will want this option in the command deployment and a separate
+               * consumer application on each query deployment.
+               */
+              // producerOnlyMode: true
+            },
+          };
+
+          return dynamicOptions;
         },
+        inject: [ConfigService],
       },
     ]),
   ],
