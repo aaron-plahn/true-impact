@@ -1,0 +1,91 @@
+import { plainToInstance } from 'class-transformer';
+import { Pool } from 'pg';
+import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
+import { clonePlainObject } from '../libs/data-types';
+import { Ctor, DeepPartial } from '../libs/data-types/utility-types';
+
+interface PostgresViewDocument<
+  TView extends UniquelyIdentifiable = UniquelyIdentifiable,
+> {
+  id: string;
+  // This propery would be redundant
+  data: Omit<TView, 'id'>;
+}
+
+export class PostgresQueryRepository<
+  TView extends UniquelyIdentifiable = UniquelyIdentifiable,
+> implements IQueryRepository<TView> {
+  private readonly tableName: string;
+
+  constructor(
+    private readonly ViewModelCtor: Ctor<TView>,
+    private readonly pool: Pool,
+  ) {
+    // TODO camel case to snake case? Right now WidgetRatingViewModel -> widgetrating__views
+    this.tableName = `${ViewModelCtor.name.toLowerCase().replace('ViewModel', '')}__views`;
+  }
+
+  async fetchById({ id }: UniquelyIdentifiable): Promise<TView | null> {
+    const query = `
+    SELECT * from ${this.tableName}
+    WHERE id = $1
+    `;
+
+    const rawResult = await this.pool
+      .query<PostgresViewDocument>(query, [id])
+      .catch((e) => {
+        /**
+         * This should land in a dead-letter-queue if it happens repeatedly.
+         */
+        throw e;
+      });
+
+    if (rawResult.rows.length === 0) {
+      return null;
+    }
+
+    if (rawResult.rows.length > 1) {
+      throw new Error(`Found multiple views with the same ID.`);
+    }
+
+    const { data } = rawResult.rows[0];
+
+    Object.assign(data, { id });
+
+    return plainToInstance(this.ViewModelCtor, data);
+  }
+
+  async create(view: TView): Promise<void> {
+    const query = `
+      INSERT INTO ${this.tableName} (id,data)
+      VALUES ($1,$2::jsonb);
+      `;
+
+    // @ts-expect-error Fix this
+    const dto = clonePlainObject(view, {});
+
+    delete dto['id'];
+
+    await this.pool.query(query, [view.id, dto]).catch((e) => {
+      /**
+       * This should land in a dead-letter-queue if it happens repeatedly.
+       */
+      throw e;
+    });
+  }
+
+  upsert(_delta: DeepPartial<TView> & UniquelyIdentifiable): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  delete(_identifiablePartial: UniquelyIdentifiable): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  remove(
+    _identifiablePartial: UniquelyIdentifiable,
+    _paths: string[],
+  ): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+}

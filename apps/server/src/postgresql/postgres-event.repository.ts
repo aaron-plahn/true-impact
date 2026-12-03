@@ -182,7 +182,7 @@ export class PostgresEventRepository implements IEventRepository {
         ]
       : [];
 
-    const rawRows = await this.pool
+    const rawResult = await this.pool
       .query<EventDocument>(selectAllEvents, bindVars)
       .catch((e) => {
         // TODO return errors
@@ -193,7 +193,7 @@ export class PostgresEventRepository implements IEventRepository {
      * It is the feature module's responsibility to register event factory functions
      * per event type introduced in said module.
      */
-    const eventInstances = rawRows.rows.map((row) => {
+    const eventInstances = rawResult.rows.map((row) => {
       const plainEvent = this.eventFactory.build(thinMap(row));
 
       const { metadata } = row;

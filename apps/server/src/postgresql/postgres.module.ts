@@ -4,6 +4,7 @@ import { TrueImpactError } from '../libs/data-types';
 import { ConfigService, Global, Module, ModuleRef } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PostgresEventRepository } from './postgres-event.repository';
+import { PostgresQueryRepositoryProvider } from './postgres-query-repository-provider';
 import { PostgresTestHelper } from './postgres-test-helper';
 
 export const PG_POOL_INJECTION_TOKEN = 'PG_POOL';
@@ -106,9 +107,16 @@ export class PostgresModule implements OnModuleDestroy {
         );
       `;
 
-        await client.query(createTableQuery).catch((e) => {
-          throw e;
-        });
+        await client.query(createTableQuery);
+
+        const createWidgetViewTable = `
+          CREATE TABLE IF NOT EXISTS widgetviewmodel__views (
+          id TEXT NOT NULL,
+          data JSONB DEFAULT '{}'::jsonb
+          );
+        `;
+
+        await client.query(createWidgetViewTable);
 
         await client.end();
 
@@ -153,6 +161,7 @@ export class PostgresModule implements OnModuleDestroy {
           inject: [PG_POOL_INJECTION_TOKEN, EventFactory],
         },
         ...(shouldIncludeTestHelper ? [postgresTestHelperProvider] : []),
+        PostgresQueryRepositoryProvider,
       ],
       exports: [
         EventFactory,
