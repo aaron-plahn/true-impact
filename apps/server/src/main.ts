@@ -1,4 +1,5 @@
 // TODO wrap NestJS Swagger?
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { SuperTokensExceptionFilter } from 'supertokens-nestjs';
 import supertokens from 'supertokens-node';
@@ -10,6 +11,22 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const configService = app.get(ConfigService);
+
+  // TODO String.split(',') -> string[]
+  const KAFKA_BROKERS = configService.getOrThrow<string>('KAFKA_BROKERS');
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.KAFKA,
+    options: {
+      client: {
+        clientId: 'nestjs-consumer',
+        brokers: [KAFKA_BROKERS],
+      },
+      consumer: {
+        groupId: 'app-consumer-group',
+      },
+    },
+  });
 
   // TODO the config service isn't picking this up from the .env when using the npm script `start`
   const NODE_PORT = configService.get<number>('API_PORT', 3001);
@@ -59,6 +76,10 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, documentFactory);
 
   app.enableShutdownHooks();
+
+  await app.init();
+
+  await app.startAllMicroservices();
 
   await app.listen(NODE_PORT);
 

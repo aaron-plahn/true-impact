@@ -1,1 +1,1 @@
-export * from './in-memory-community-command.repository';
+export * from './community-command-repository.interface';
