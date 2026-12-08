@@ -43,9 +43,11 @@ import { FlagQueryService, FlagViewModel } from './queries';
   ],
   providers: [
     FlagQueryService,
-    // commands
+    // Command Handlers
     CreateFlagCommandHandler,
     RelabelFlagCommandHandler,
+    // Event Consumers
+    FlagCreatedEventConsumer,
     {
       provide: FLAG_QUERY_REPOSITORY_DEPENDENCY_TOKEN,
       useFactory: () => new InMemoryQueryRepository(FlagViewModel),
@@ -86,11 +88,18 @@ import { FlagQueryService, FlagViewModel } from './queries';
               return moduleRef.get(injectionToken);
             },
           },
-          // TODO FlagEventsGateway
           {
             publishEvent: (e: DomainEvent) => {
               // We promisify the Observable because we find promises easier to reason about and especially to debug
-              return lastValueFrom(kafkaClient.emit(e.type, e));
+              return lastValueFrom(
+                kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {
+                  key: e.payload.aggregateCompositeIdentifier.id,
+                  value: e,
+                  headers: {
+                    'event-type': e.type,
+                  },
+                }),
+              );
             },
           },
         );
@@ -112,6 +121,6 @@ import { FlagQueryService, FlagViewModel } from './queries';
     },
   ],
   exports: [FLAG_VALIDATION_SERVICE_INJECTION_TOKEN, FlagQueryService],
-  controllers: [FlagController, FlagCreatedEventConsumer],
+  controllers: [FlagController],
 })
 export class FlagModule {}

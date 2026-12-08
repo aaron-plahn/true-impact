@@ -5,5 +5,6 @@ export * from './domain-event.interface';
 export * from './event-consumer.interface';
 export * from './event-repository.interface';
 export * from './event-sourced-command-repository';
+export * from './on-event.decorator';
 export * from './query-repository.interface';
 export * from './test-utils';
