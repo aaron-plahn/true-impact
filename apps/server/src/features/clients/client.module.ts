@@ -9,7 +9,6 @@ import {
 import { Module, ModuleRef } from '../../libs/framework';
 import { EventFactory } from '../../postgresql/event-factory';
 import { CommunityModule } from '../communities/community.module';
-import { FlagModule } from '../flags/flag.module';
 import { SurveyModule } from '../survey/survey.module';
 import { UserModule } from '../users/user.module';
 import { ClientController } from './client.controller';
@@ -25,6 +24,7 @@ import {
   FlagClientCommandHandler,
 } from './commands';
 
+import { FlagModule } from '../flags/flag.module';
 import { Client } from './client.aggregate-root';
 import { CLIENT_AGGREGATE_TYPE } from './client.composite-identifier';
 import { CLIENT_COMMAND_REPOSITORY_INJECTION_TOKEN } from './constants';
@@ -33,7 +33,7 @@ import { ClientQueryService } from './services/client-query.service';
 
 @Module({
   imports: [
-    FlagModule,
+    forwardRef(() => FlagModule),
     CommunityModule,
     UserModule,
     forwardRef(() => SurveyModule),

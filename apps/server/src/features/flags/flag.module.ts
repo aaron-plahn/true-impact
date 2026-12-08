@@ -2,6 +2,7 @@ import { ClientKafka } from '@nestjs/microservices';
 import { lastValueFrom } from 'rxjs';
 import { KAFKA_SERVICE_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
+import { PostgresModule } from 'src/postgresql/postgres.module';
 import { AuthModule } from '../../auth/auth.module';
 import { InMemoryQueryRepository } from '../../common/persistence';
 import {
@@ -34,7 +35,12 @@ import { Flag } from './models';
 import { FlagQueryService, FlagViewModel } from './queries';
 
 @Module({
-  imports: [UserModule, AuthModule, KafkaModule],
+  imports: [
+    UserModule,
+    AuthModule,
+    KafkaModule,
+    PostgresModule.forFeatureQueries([FlagViewModel]),
+  ],
   providers: [
     FlagQueryService,
     // commands
@@ -84,7 +90,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
           {
             publishEvent: (e: DomainEvent) => {
               // We promisify the Observable because we find promises easier to reason about and especially to debug
-              return lastValueFrom(kafkaClient.emit(e.type, e.payload));
+              return lastValueFrom(kafkaClient.emit(e.type, e));
             },
           },
         );

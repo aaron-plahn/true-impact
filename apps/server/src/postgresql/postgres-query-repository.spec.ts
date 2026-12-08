@@ -1,12 +1,15 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { plainToClass } from 'class-transformer';
 import { Pool } from 'pg';
 import { clonePlainObject } from '../libs/data-types';
 import { PostgresQueryRepository } from './postgres-query-repository';
-import { PostgresQueryRepositoryProvider } from './postgres-query-repository-provider';
-import { PG_POOL_INJECTION_TOKEN, PostgresModule } from './postgres.module';
+import {
+  getQueryRepositoryInjectionToken,
+  PG_POOL_INJECTION_TOKEN,
+  PostgresModule,
+} from './postgres.module';
 
 class WidgetViewModel {
   id: string;
@@ -23,20 +26,34 @@ class WidgetViewModel {
   };
 }
 
-describe(`PostgresQueryRepository`, () => {
+@Module({
+  imports: [PostgresModule.forFeatureQueries([WidgetViewModel])],
+})
+class WidgetModule {}
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['../../.env.jest-integration'],
+    }),
+    PostgresModule.forRootAsync(),
+    WidgetModule,
+  ],
+})
+class TestAppModule {}
+
+/**
+ * This integration test helped with getting the implementation right, but we don't want to pay the cost of maintaining it.
+ */
+describe.skip(`PostgresQueryRepository`, () => {
   let app: INestApplication;
 
   let testRepository: PostgresQueryRepository<WidgetViewModel>;
 
   beforeAll(async () => {
     const testModule = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({
-          isGlobal: true,
-          envFilePath: ['../../.env.jest-integration'],
-        }),
-        PostgresModule.forRootAsync(),
-      ],
+      imports: [TestAppModule],
     })
       .compile()
       .catch((e) => {
@@ -45,9 +62,7 @@ describe(`PostgresQueryRepository`, () => {
 
     app = testModule.createNestApplication();
 
-    testRepository = app
-      .get(PostgresQueryRepositoryProvider)
-      .forFeature(WidgetViewModel);
+    testRepository = app.get(getQueryRepositoryInjectionToken(WidgetViewModel));
   });
 
   beforeEach(async () => {

@@ -1,18 +1,57 @@
-import { DynamicModule, OnModuleDestroy } from '@nestjs/common';
+import { DynamicModule, forwardRef, OnModuleDestroy } from '@nestjs/common';
 import { Client, Pool } from 'pg';
-import { TrueImpactError } from '../libs/data-types';
+import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
+import { Ctor, TrueImpactError } from '../libs/data-types';
 import { ConfigService, Global, Module, ModuleRef } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PostgresEventRepository } from './postgres-event.repository';
-import { PostgresQueryRepositoryProvider } from './postgres-query-repository-provider';
+import { PostgresQueryRepository } from './postgres-query-repository';
 import { PostgresTestHelper } from './postgres-test-helper';
 
 export const PG_POOL_INJECTION_TOKEN = 'PG_POOL';
+
+export const getQueryRepositoryInjectionToken = (
+  ViewModelCtor: Ctor<UniquelyIdentifiable>,
+) => {
+  return `${ViewModelCtor.name}_QUERY_REPOSITORY_INJECTION_TOKEN`;
+};
 
 @Global()
 @Module({})
 export class PostgresModule implements OnModuleDestroy {
   constructor(private readonly moduleRef: ModuleRef) {}
+
+  static forFeatureQueries(
+    ViewModelCtors: Ctor<UniquelyIdentifiable>[],
+  ): DynamicModule {
+    const providers = ViewModelCtors.map((ViewModelCtor) => ({
+      provide: getQueryRepositoryInjectionToken(ViewModelCtor),
+      useFactory: async (pool: Pool) => {
+        const tableName = `${ViewModelCtor.name.toLowerCase()}__VIEWS`;
+
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS ${tableName} (
+          id TEXT PRIMARY KEY,
+          data JSONB DEFAULT '{}'::jsonb 
+        );`);
+
+        return Promise.resolve(
+          new PostgresQueryRepository(ViewModelCtor, pool),
+        );
+      },
+      inject: [PG_POOL_INJECTION_TOKEN],
+    }));
+
+    console.log('FOR_FEATUREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE');
+
+    return {
+      module: PostgresModule,
+      // Is this necessary or could we just put `PostgresModule` here and do away with the static field?
+      imports: [forwardRef(() => PostgresModule)],
+      providers,
+      exports: providers,
+    };
+  }
 
   static forRootAsync(): DynamicModule {
     const poolProvider = {
@@ -120,16 +159,16 @@ export class PostgresModule implements OnModuleDestroy {
          * for the query DB (maybe even per feature) so that we can scale
          * queries independent of commands if we choose to.
          */
-        const createWidgetViewTable = `
-          CREATE TABLE IF NOT EXISTS widgetviewmodel__views (
-          id TEXT PRIMARY KEY,
-          data JSONB DEFAULT '{}'::jsonb
-          );
-        `;
+        // const createWidgetViewTable = `
+        //   CREATE TABLE IF NOT EXISTS widgetviewmodel__views (
+        //   id TEXT PRIMARY KEY,
+        //   data JSONB DEFAULT '{}'::jsonb
+        //   );
+        // `;
 
-        await client.query(createWidgetViewTable);
+        // await client.query(createWidgetViewTable);
 
-        await client.end();
+        // await client.end();
 
         const pool = new Pool({
           connectionString: POSTGRES_CONNECTION_STRING,
@@ -154,9 +193,13 @@ export class PostgresModule implements OnModuleDestroy {
       inject: [ConfigService, PG_POOL_INJECTION_TOKEN],
     };
 
+    console.log('FOR ROOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOT');
+
     return {
       module: PostgresModule,
       imports: [],
+      // Makes the pool injectable in feature module contexts
+      global: true,
       providers: [
         poolProvider,
         /**
@@ -172,10 +215,10 @@ export class PostgresModule implements OnModuleDestroy {
           inject: [PG_POOL_INJECTION_TOKEN, EventFactory],
         },
         ...(shouldIncludeTestHelper ? [postgresTestHelperProvider] : []),
-        PostgresQueryRepositoryProvider,
       ],
       exports: [
         EventFactory,
+        PG_POOL_INJECTION_TOKEN,
         // TODO double check that circular deps checks are running
         // TODO const DO THIS
         'EVENT_REPOSITORY_INJECTION_TOKEN',
