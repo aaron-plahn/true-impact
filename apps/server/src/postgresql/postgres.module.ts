@@ -109,9 +109,20 @@ export class PostgresModule implements OnModuleDestroy {
 
         await client.query(createTableQuery);
 
+        /**
+         * This doesn't belong here. Move this before merging.
+         *
+         * In the long run, we want to dynamically register views
+         * and initialize the query DB for a given feature in its own
+         * feature module setup.
+         *
+         * Also, we want a potentially separate database connection
+         * for the query DB (maybe even per feature) so that we can scale
+         * queries independent of commands if we choose to.
+         */
         const createWidgetViewTable = `
           CREATE TABLE IF NOT EXISTS widgetviewmodel__views (
-          id TEXT NOT NULL,
+          id TEXT PRIMARY KEY,
           data JSONB DEFAULT '{}'::jsonb
           );
         `;

@@ -2,10 +2,11 @@ import { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { plainToClass } from 'class-transformer';
+import { Pool } from 'pg';
 import { clonePlainObject } from '../libs/data-types';
 import { PostgresQueryRepository } from './postgres-query-repository';
 import { PostgresQueryRepositoryProvider } from './postgres-query-repository-provider';
-import { PostgresModule } from './postgres.module';
+import { PG_POOL_INJECTION_TOKEN, PostgresModule } from './postgres.module';
 
 class WidgetViewModel {
   id: string;
@@ -47,6 +48,17 @@ describe(`PostgresQueryRepository`, () => {
     testRepository = app
       .get(PostgresQueryRepositoryProvider)
       .forFeature(WidgetViewModel);
+  });
+
+  beforeEach(async () => {
+    await app
+      .get<Pool>(PG_POOL_INJECTION_TOKEN)
+      .query(`TRUNCATE TABLE widgetviewmodel__views;`);
+  });
+
+  afterAll(async () => {
+    // Avoid memory leaks in tests
+    await app.get<Pool>(PG_POOL_INJECTION_TOKEN).end();
   });
 
   describe(`when the View model has been registered`, () => {
