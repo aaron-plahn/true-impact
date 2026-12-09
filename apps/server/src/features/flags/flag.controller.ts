@@ -100,7 +100,7 @@ export class FlagController implements OnModuleInit {
     }
 
     // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     await this.flagQueryService.flagCommandRepository.clear(
       FLAG_AGGREGATE_TYPE,
     );
