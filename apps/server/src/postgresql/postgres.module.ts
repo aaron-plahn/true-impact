@@ -1,8 +1,14 @@
-import { DynamicModule, forwardRef, OnModuleDestroy } from '@nestjs/common';
+import {
+  DynamicModule,
+  forwardRef,
+  Module,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ModuleRef } from '@nestjs/core';
 import { Client, Pool } from 'pg';
 import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
 import { Ctor, TrueImpactError } from '../libs/data-types';
-import { ConfigService, Global, Module, ModuleRef } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PostgresEventRepository } from './postgres-event.repository';
 import { PostgresQueryRepository } from './postgres-query-repository';
@@ -16,7 +22,6 @@ export const getQueryRepositoryInjectionToken = (
   return `${ViewModelCtor.name}_QUERY_REPOSITORY_INJECTION_TOKEN`;
 };
 
-@Global()
 @Module({})
 export class PostgresModule implements OnModuleDestroy {
   constructor(private readonly moduleRef: ModuleRef) {}
@@ -41,8 +46,6 @@ export class PostgresModule implements OnModuleDestroy {
       },
       inject: [PG_POOL_INJECTION_TOKEN],
     }));
-
-    console.log('FOR_FEATUREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE');
 
     return {
       module: PostgresModule,
@@ -192,8 +195,6 @@ export class PostgresModule implements OnModuleDestroy {
       },
       inject: [ConfigService, PG_POOL_INJECTION_TOKEN],
     };
-
-    console.log('FOR ROOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOT');
 
     return {
       module: PostgresModule,

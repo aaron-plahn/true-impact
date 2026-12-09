@@ -62,6 +62,15 @@ export class RelabelFlagCommandHandler implements ICommandHandler<RelabelFlag> {
 
     const persistenceResult = await this.repository.update(updated);
 
+    if (persistenceResult instanceof Error) {
+      return persistenceResult;
+    }
+
+    // TODO Put a write hook on the event store instead.
+    Object.assign(persistenceResult, {
+      events: updated.eventHistory.slice(-1),
+    });
+
     return persistenceResult;
   }
 }

@@ -28,6 +28,9 @@ export interface IQueryRepository<
 > {
   fetchById(hasId: UniquelyIdentifiable): Promise<TView | null>;
 
+  // TODO filters, user in, count, page, etc. out
+  fetchMany(): Promise<TView[]>;
+
   /**
    * Creates a new view document in the database.
    * @param view the view to create
@@ -59,5 +62,10 @@ export interface IQueryRepository<
   remove(
     identifiablePartial: UniquelyIdentifiable,
     paths: Path<TView>[],
+  ): Promise<void>;
+
+  replace(
+    identifiablePartial: UniquelyIdentifiable,
+    pathsAndReplacement: { path: string[]; newValue: unknown },
   ): Promise<void>;
 }

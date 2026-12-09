@@ -55,6 +55,10 @@ export class PostgresQueryRepository<
     return plainToInstance(this.ViewModelCtor, data);
   }
 
+  fetchMany(): Promise<TView[]> {
+    throw new Error('Method not implemented.');
+  }
+
   async create(view: TView): Promise<void> {
     const query = `
       INSERT INTO ${this.tableName} (id,data)
@@ -87,5 +91,18 @@ export class PostgresQueryRepository<
     _paths: string[],
   ): Promise<void> {
     throw new Error('Method not implemented.');
+  }
+
+  async replace(
+    { id }: UniquelyIdentifiable,
+    { path, newValue }: { path: string[]; newValue: unknown },
+  ): Promise<void> {
+    const query = `
+    UPDATE ${this.tableName}
+    SET data = jsonb_set(data,$1, $2::jsonb,false)
+    WHERE id = $3;
+    `;
+
+    await this.pool.query(query, [path, JSON.stringify(newValue), id]);
   }
 }

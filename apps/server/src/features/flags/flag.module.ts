@@ -23,6 +23,7 @@ import {
   RelabelFlagCommandHandler,
 } from './commands';
 import { CreateFlagCommandHandler } from './commands/create-flag.command-handler';
+import { FlagRelabelledEventConsumer } from './commands/flag-relabelled.event-consumer';
 import {
   FLAG_AGGREGATE_TYPE,
   FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN,
@@ -48,6 +49,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
     RelabelFlagCommandHandler,
     // Event Consumers
     FlagCreatedEventConsumer,
+    FlagRelabelledEventConsumer,
     {
       provide: FLAG_QUERY_REPOSITORY_DEPENDENCY_TOKEN,
       useFactory: () => new InMemoryQueryRepository(FlagViewModel),
