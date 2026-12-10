@@ -353,7 +353,12 @@ export class ImportSurveyCommandHandler implements ICommandHandler<ImportSurvey>
 
     const result = await this.repository.create(finalizedSurvey);
 
-    // event history?
+    if (result instanceof Error) {
+      return result;
+    }
+
+    Object.assign(result, finalizedSurvey.eventHistory);
+
     return result;
   }
 }

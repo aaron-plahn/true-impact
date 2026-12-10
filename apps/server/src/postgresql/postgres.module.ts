@@ -1,17 +1,58 @@
-import { DynamicModule, OnModuleDestroy } from '@nestjs/common';
+import {
+  DynamicModule,
+  forwardRef,
+  Module,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ModuleRef } from '@nestjs/core';
 import { Client, Pool } from 'pg';
-import { TrueImpactError } from '../libs/data-types';
-import { ConfigService, Global, Module, ModuleRef } from '../libs/framework';
+import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
+import { Ctor, TrueImpactError } from '../libs/data-types';
 import { EventFactory } from './event-factory';
+import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresEventRepository } from './postgres-event.repository';
+import {
+  buildTableNameFromViewModelCtor,
+  PostgresQueryRepository,
+} from './postgres-query-repository';
 import { PostgresTestHelper } from './postgres-test-helper';
 
 export const PG_POOL_INJECTION_TOKEN = 'PG_POOL';
 
-@Global()
 @Module({})
 export class PostgresModule implements OnModuleDestroy {
   constructor(private readonly moduleRef: ModuleRef) {}
+
+  static forFeatureQueries(
+    ViewModelCtors: Ctor<UniquelyIdentifiable>[],
+  ): DynamicModule {
+    const providers = ViewModelCtors.map((ViewModelCtor) => ({
+      provide: getQueryRepositoryInjectionToken(ViewModelCtor),
+      useFactory: async (pool: Pool) => {
+        const tableName = buildTableNameFromViewModelCtor(ViewModelCtor);
+
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS ${tableName} (
+          id TEXT PRIMARY KEY,
+          data JSONB DEFAULT '{}'::jsonb 
+        );`);
+
+        return Promise.resolve(
+          new PostgresQueryRepository(ViewModelCtor, pool),
+        );
+      },
+      inject: [PG_POOL_INJECTION_TOKEN],
+    }));
+
+    return {
+      module: PostgresModule,
+      // Is this necessary or could we just put `PostgresModule` here and do away with the static field?
+      imports: [forwardRef(() => PostgresModule)],
+      providers,
+      exports: providers,
+    };
+  }
 
   static forRootAsync(): DynamicModule {
     const poolProvider = {
@@ -106,9 +147,7 @@ export class PostgresModule implements OnModuleDestroy {
         );
       `;
 
-        await client.query(createTableQuery).catch((e) => {
-          throw e;
-        });
+        await client.query(createTableQuery);
 
         await client.end();
 
@@ -138,6 +177,8 @@ export class PostgresModule implements OnModuleDestroy {
     return {
       module: PostgresModule,
       imports: [],
+      // Makes the pool injectable in feature module contexts
+      global: true,
       providers: [
         poolProvider,
         /**
@@ -156,6 +197,7 @@ export class PostgresModule implements OnModuleDestroy {
       ],
       exports: [
         EventFactory,
+        PG_POOL_INJECTION_TOKEN,
         // TODO double check that circular deps checks are running
         // TODO const DO THIS
         'EVENT_REPOSITORY_INJECTION_TOKEN',

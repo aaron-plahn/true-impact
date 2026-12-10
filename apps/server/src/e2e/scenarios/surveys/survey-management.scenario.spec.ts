@@ -166,10 +166,11 @@ describe(`Survey Management Scenarios`, () => {
 
       await httpClient.patch(`${baseEndpoint}/flags/test-setup`);
 
-      await assertCommandSuccess({
+      await assertCommandScenarioSuccess({
         httpClient,
+        msToWiatForViewSync: 300,
         endpoint: flagCommandsEndpoint,
-        commandFsa: TestCommandStream.buildOne(CreateFlag, {
+        stream: TestCommandStream.first(CreateFlag, {
           label: flagLabel,
           description: flagDescription,
         }),
@@ -788,6 +789,7 @@ describe(`Survey Management Scenarios`, () => {
                     it(`should add the flag`, async () => {
                       await assertCommandScenarioSuccess({
                         httpClient,
+                        msToWiatForViewSync: 300,
                         endpoint: commandEndpoint,
                         stream: finalizeSurvey.andThen(FlagSurveyOption, {
                           flagId,
@@ -914,6 +916,7 @@ describe(`Survey Management Scenarios`, () => {
                     it(`should add the flag`, async () => {
                       await assertCommandScenarioSuccess({
                         httpClient,
+                        msToWiatForViewSync: 300,
                         endpoint: commandEndpoint,
                         stream: finalizeSurvey.andThen(FlagSurveyOption, {
                           flagId,

@@ -1,4 +1,4 @@
-import { OnModuleInit, UseGuards } from '@nestjs/common';
+import { Inject, OnModuleInit, UseGuards } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
 import { AdminRbacAuthGuard } from '../../auth/guards';
 import type { ICommandFsa } from '../../libs/cqrs-es';
@@ -25,8 +25,12 @@ import {
   UseFilters,
   UseInterceptors,
 } from '../../libs/framework';
-import { FLAG_AGGREGATE_TYPE } from './constants';
+import {
+  FLAG_AGGREGATE_TYPE,
+  FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN,
+} from './constants';
 import { FlagQueryService, FlagViewModelClientDto } from './queries';
+import type { IFlagCommandRepository } from './repositories';
 
 const schema = convertToOpenApiSchema(
   getDataSchemaFromClassCtor(FlagViewModelClientDto),
@@ -41,6 +45,8 @@ export class FlagController implements OnModuleInit {
   constructor(
     private readonly flagQueryService: FlagQueryService,
     private readonly commandHandlerService: CommandHandlerService,
+    @Inject(FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN)
+    private readonly flagCommandRepository: IFlagCommandRepository,
   ) {}
 
   // TODO @CommandExecutionEndpoint
@@ -99,11 +105,19 @@ export class FlagController implements OnModuleInit {
       ]);
     }
 
+    /**
+     * TODO If we break out a separate command controller, move clearing the flag events there.
+     */
     // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await this.flagCommandRepository.clear(FLAG_AGGREGATE_TYPE);
+
+    await /**
+     * We don't expose this via the interface because the current call site is the only use case.
+     */
+    // @ts-expect-error This is a bit magic.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-    await this.flagQueryService.flagCommandRepository.clear(
-      FLAG_AGGREGATE_TYPE,
-    );
+    this.flagQueryService.flagQueryRepository.clear();
 
     return 'OK';
   }

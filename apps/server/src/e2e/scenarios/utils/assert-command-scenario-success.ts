@@ -5,7 +5,7 @@ import {
 import { RestCommandStreamExecutor } from './rest-command-executor';
 import { TestHttpClient } from './test-http-client';
 
-export * from './assert-command-scenario-success';
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const assertCommandScenarioSuccess = async ({
   endpoint,
@@ -13,12 +13,14 @@ export const assertCommandScenarioSuccess = async ({
   // name,
   onSuccess: assertSuccessResponse,
   httpClient,
+  msToWiatForViewSync,
 }: {
   endpoint: string;
   stream: TestCommandStream;
   // name: string;
   onSuccess?: (acks: PersistenceAcknowledgement[]) => void | Promise<void>;
   httpClient?: TestHttpClient;
+  msToWiatForViewSync?: number;
 }) => {
   const results: PersistenceAcknowledgement[] = [];
 
@@ -45,6 +47,17 @@ export const assertCommandScenarioSuccess = async ({
   });
 
   if (typeof assertSuccessResponse == 'function') {
+    /**
+     * TODO remove this hack. It is meant to give the materialized views time to catch up.
+     *
+     * Options:
+     * 1. Subscribe to a write notification in this test helper.
+     * 2. Compare view revision number to command acknowledgements.
+     */
+    if (typeof msToWiatForViewSync === 'number') {
+      await wait(msToWiatForViewSync);
+    }
+
     await assertSuccessResponse(results);
   }
 };

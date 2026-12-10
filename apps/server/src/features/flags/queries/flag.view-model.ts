@@ -2,6 +2,7 @@ import {
   NonEmptyString,
   TrueImpactDataExample,
 } from '../../../libs/data-types';
+import { FlagCreated } from '../commands';
 import { FLAG_AGGREGATE_TYPE } from '../constants';
 import { Flag } from '../models';
 
@@ -48,17 +49,14 @@ export class FlagViewModel {
   label: string;
   description: string;
 
-  constructor({
-    id,
-    revision,
-    label,
-    description,
-  }: {
+  constructor(dto: {
     id: string;
     revision: string;
     label: string;
     description: string;
   }) {
+    const { id, revision, label, description } = dto;
+
     this.id = id;
 
     this.revision = revision;
@@ -84,6 +82,21 @@ export class FlagViewModel {
       revision: revision.toString(),
       label,
       description,
+    });
+  }
+
+  static fromFlagCreated({
+    payload: {
+      aggregateCompositeIdentifier: { id },
+      label,
+      description,
+    },
+  }: FlagCreated) {
+    return new FlagViewModel({
+      id,
+      revision: '1',
+      label,
+      description: description.text,
     });
   }
 }

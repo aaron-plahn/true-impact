@@ -1,3 +1,4 @@
+import { DiscoveryModule } from '@nestjs/core';
 import {
   KafkaOptions,
   // Not to be confused with our (domain) `ClientModule`
@@ -7,9 +8,12 @@ import {
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
 import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
 import { KafkaAdminService } from './kafka-admin.service';
+import { EventDispatchController } from './kafka-event-bus.controller';
 
 @Module({
+  controllers: [EventDispatchController],
   imports: [
+    DiscoveryModule,
     MicroserviceClientsModule.registerAsync([
       {
         name: KAFKA_SERVICE_INJECTION_TOKEN,

@@ -258,6 +258,7 @@ describe(`Survey Import Scenarios`, () => {
         it(`should create the finalized survey`, async () => {
           await assertCommandScenarioSuccess({
             httpClient,
+            msToWiatForViewSync: 300,
             endpoint: surveyCommandsEndpoint,
             stream: validImport,
             onSuccess: async (acks) => {

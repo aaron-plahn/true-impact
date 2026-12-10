@@ -1,40 +1,35 @@
+import { type IQueryRepository } from '../../../libs/cqrs-es';
 import { TrueImpactError } from '../../../libs/data-types';
-import { Inject } from '../../../libs/framework';
-import { FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN } from '../constants';
-import { Flag } from '../models';
-import type { IFlagCommandRepository } from '../repositories';
+import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
 import { FlagViewModel, FlagViewModelClientDto } from './flag.view-model';
 
 export class FlagQueryService {
   constructor(
-    @Inject(FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN)
-    private readonly flagCommandRepository: IFlagCommandRepository,
+    @InjectQueryRepository(FlagViewModel)
+    private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 
   async fetchById(
     id: string,
   ): Promise<FlagViewModelClientDto | TrueImpactError> {
-    const domainModelSearchResult =
-      (await this.flagCommandRepository.fetchById(id)) ||
-      // shouldn't this map to a 404 at the top level?
-      new TrueImpactError(
+    const searchResult = await this.flagQueryRepository.fetchById({ id });
+
+    if (!searchResult) {
+      // TODO ensure this maps to a 404 in the response interceptor
+      // The place to do this will be in a dedicated `FlagQueries` test which we will write when we add complex filters.
+      return new TrueImpactError(
         `Failed to fetch flag [${id}], as there is no flag with this ID.`,
       );
-
-    if (domainModelSearchResult instanceof TrueImpactError) {
-      return domainModelSearchResult;
     }
 
-    return FlagViewModel.fromDomainModel(domainModelSearchResult).toClientDto();
+    // TODO Inject the user
+    return searchResult.toClientDto();
   }
 
+  // TODO inject filters and the user
   async fetchMany(): Promise<FlagViewModelClientDto[] | TrueImpactError> {
-    const domainModels = await this.flagCommandRepository.fetchMany();
+    const domainModels = await this.flagQueryRepository.fetchMany();
 
-    return domainModels.map((dm) => this.buildViewModel(dm));
-  }
-
-  private buildViewModel(domainModel: Flag): FlagViewModelClientDto {
-    return FlagViewModel.fromDomainModel(domainModel).toClientDto();
+    return domainModels.map((vm) => vm.toClientDto());
   }
 }

@@ -1,6 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 import { Kafka } from 'kafkajs';
+import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
 import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
 
 @Injectable()
@@ -9,9 +10,7 @@ export class KafkaAdminService implements OnModuleInit {
     @Inject(KAFKA_SERVICE_INJECTION_TOKEN)
     // TODO should we program to a minimal interface here?
     private readonly clientKafka: ClientKafka,
-  ) {
-    console.log('here');
-  }
+  ) {}
 
   /**
    * TODO What we really want to do is have a `KafkaModule.forFeature` by which we
@@ -29,12 +28,13 @@ export class KafkaAdminService implements OnModuleInit {
       topics: [
         {
           /**
-           * TODO We should change this to FLAG_AGGREGATE_TYPE to ensure that all flag
-           * events are received in-order.
+           * Using `AggregateType` as the topic ensures that all events are played in order for a given aggregate are replayed in order.
+           * It's overly restricted as all events for this type of aggregate are played in order. We can introduce a promise queue per-aggregate-root
+           * in the `KafkaController` if we need parallelization of event consumers for performance.
            *
-           * Also, we will have to handle event handler registration per-feature, pattern-matching, and routing.
+           * TODO We need to use a plug-in pattern so that each feature module can register its own topic.
            */
-          topic: 'FLAG_CREATED',
+          topic: FLAG_AGGREGATE_TYPE,
         },
       ],
     });

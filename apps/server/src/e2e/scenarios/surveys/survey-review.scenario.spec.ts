@@ -1,7 +1,6 @@
 import { CreateClient } from '../../../features/clients/commands';
 import { CreateCommunity } from '../../../features/communities/commands';
 import { CreateFlag } from '../../../features/flags/commands';
-import { FlagViewModelClientDto } from '../../../features/flags/queries';
 import {
   AnswerSurveyQuestion,
   BeginSurvey,
@@ -35,7 +34,6 @@ import {
   assertCommandError,
   assertCommandScenarioError,
   assertCommandScenarioSuccess,
-  assertCommandSuccess,
 } from '../utils';
 import { assertCommandAccessDeniedToUser } from '../utils/assert-command-access-denied-to-user';
 import { signInAsAdmin } from '../utils/sign-in';
@@ -918,28 +916,22 @@ describe(`when reviewing a survey (e.g. when a clinician reviews a client's resp
               const secondFlagLabel = 'tells strange jokes';
 
               beforeEach(async () => {
-                await assertCommandSuccess({
+                await assertCommandScenarioSuccess({
                   httpClient: adminHttpClient,
                   endpoint: buildCommandEndpoint(indexEndpoints.flags),
-                  commandFsa: TestCommandStream.buildOne(CreateFlag, {
+                  stream: TestCommandStream.first(CreateFlag, {
                     label: secondFlagLabel,
                   }),
+                  onSuccess: (acks) => {
+                    secondFlagId = acks[0].id;
+                  },
                 });
-
-                const allFlags = (
-                  await adminHttpClient.get(indexEndpoints.flags)
-                ).data as FlagViewModelClientDto[];
-
-                const secondFlag = allFlags.find(
-                  (f) => f.label === secondFlagLabel,
-                );
-
-                secondFlagId = secondFlag?.id as string;
               });
 
               it(`should add the additional flag`, async () => {
                 await assertCommandScenarioSuccess({
                   httpClient: adminHttpClient,
+                  msToWiatForViewSync: 300,
                   endpoint: commandEndpointForSurveyReviews,
                   stream: TestCommandStream.first(BeginReviewOfSurvey, {
                     surveyResponseRecordId,

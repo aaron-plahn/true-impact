@@ -65,6 +65,7 @@ describe(`Flag Management Scenarios`, () => {
         it(`should create the flag`, async () => {
           await assertCommandScenarioSuccess({
             httpClient,
+            msToWiatForViewSync: 300,
             endpoint: flagCommandsEndpoint,
             stream: createFlag,
             onSuccess: async (acks) => {

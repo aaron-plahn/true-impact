@@ -1,20 +1,25 @@
 // TODO framework
-import { EventPattern, Transport } from '@nestjs/microservices';
-import { EventConsumer } from '../../../libs/cqrs-es';
-import { Controller } from '../../../libs/framework';
+import {
+  EventConsumer,
+  OnEvent,
+  type IQueryRepository,
+} from '../../../libs/cqrs-es';
+import { Injectable } from '../../../libs/framework';
+import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
+import { FlagViewModel } from '../queries';
 import { FlagCreated } from './flag-created.event';
 
-@Controller()
+@Injectable()
+@OnEvent('FLAG_CREATED')
 export class FlagCreatedEventConsumer implements EventConsumer<FlagCreated> {
-  @EventPattern('FLAG_CREATED', Transport.KAFKA)
-  async handle(event: FlagCreated): Promise<void> {
-    /**
-     * This is a placeholder to help us prop up our messaging queue.
-     * Once we implement a QueryRepository, we should inject it here
-     * and create a view of the new flag.
-     */
-    console.log({ event });
+  constructor(
+    @InjectQueryRepository(FlagViewModel)
+    private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
+  ) {}
 
-    await Promise.resolve();
+  async handle(event: FlagCreated): Promise<void> {
+    const flag = FlagViewModel.fromFlagCreated(event);
+
+    await this.flagQueryRepository.create(flag);
   }
 }
