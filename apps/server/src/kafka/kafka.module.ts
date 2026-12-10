@@ -8,10 +8,10 @@ import {
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
 import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
 import { KafkaAdminService } from './kafka-admin.service';
-import { KafkaEventBusController } from './kafka-event-bus.controller';
+import { EventDispatchController } from './kafka-event-bus.controller';
 
 @Module({
-  controllers: [KafkaEventBusController],
+  controllers: [EventDispatchController],
   imports: [
     DiscoveryModule,
     MicroserviceClientsModule.registerAsync([

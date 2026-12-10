@@ -248,7 +248,7 @@ describe(`Medicine wheel survey completion`, () => {
   describe(`Scenario 1`, () => {
     const participantHttpClient = new TestHttpClient();
 
-    it.only(`should return the expected report`, async () => {
+    it(`should return the expected report`, async () => {
       await assertCommandScenarioSuccess({
         httpClient: participantHttpClient,
         endpoint: surveyCompletionCommandsEndpoint,

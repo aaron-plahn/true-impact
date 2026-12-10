@@ -96,8 +96,6 @@ import { FlagQueryService, FlagViewModel } from './queries';
            */
           {
             publishEvent: (e: DomainEvent) => {
-              console.log(`PUBLISHHHHHHHHHHHHHHHHHH: ${e.type}`);
-
               // We promisify the Observable because we find promises easier to reason about and especially to debug
               return lastValueFrom(
                 kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {

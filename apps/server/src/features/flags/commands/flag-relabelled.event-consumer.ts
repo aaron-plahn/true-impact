@@ -1,5 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { getQueryRepositoryInjectionToken } from 'src/postgresql/get-query-repository-injection-token';
+import { Injectable } from '@nestjs/common';
+import { InjectQueryRepository } from 'src/postgresql/get-query-repository-injection-token';
 import {
   EventConsumer,
   OnEvent,
@@ -12,7 +12,7 @@ import { FlagRelabelled } from './flag-relabelled.event';
 @OnEvent('FLAG_RELABELLED')
 export class FlagRelabelledEventConsumer implements EventConsumer<FlagRelabelled> {
   constructor(
-    @Inject(getQueryRepositoryInjectionToken(FlagViewModel))
+    @InjectQueryRepository(FlagViewModel)
     private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 
@@ -22,10 +22,6 @@ export class FlagRelabelledEventConsumer implements EventConsumer<FlagRelabelled
       aggregateCompositeIdentifier: { id },
     },
   }: FlagRelabelled): Promise<void> {
-    console.log(
-      'HANDLING FLAG RELABELLED CLEANUPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP',
-    );
-
     // TODO ensure revision is incremented
     await this.flagQueryRepository.replace(
       { id },

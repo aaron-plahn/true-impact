@@ -1,4 +1,4 @@
-import { DeepPartial, Path } from '../data-types';
+import { DeepPartial } from '../data-types';
 
 // 2. Resolves the exact return type, preserving `| undefined` if any step was optional
 export type PathValue<T, P extends string> = T extends null | undefined
@@ -61,7 +61,7 @@ export interface IQueryRepository<
    */
   remove(
     identifiablePartial: UniquelyIdentifiable,
-    paths: Path<TView>[],
+    paths: string[][],
   ): Promise<void>;
 
   replace(

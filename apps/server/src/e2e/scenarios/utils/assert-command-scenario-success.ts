@@ -5,9 +5,6 @@ import {
 import { RestCommandStreamExecutor } from './rest-command-executor';
 import { TestHttpClient } from './test-http-client';
 
-// wait why is this here?
-export * from './assert-command-scenario-success';
-
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const assertCommandScenarioSuccess = async ({

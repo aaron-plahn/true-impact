@@ -4,8 +4,8 @@ import {
   OnEvent,
   type IQueryRepository,
 } from '../../../libs/cqrs-es';
-import { Inject, Injectable } from '../../../libs/framework';
-import { getQueryRepositoryInjectionToken } from '../../../postgresql/get-query-repository-injection-token';
+import { Injectable } from '../../../libs/framework';
+import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
 import { FlagViewModel } from '../queries';
 import { FlagCreated } from './flag-created.event';
 
@@ -13,8 +13,7 @@ import { FlagCreated } from './flag-created.event';
 @OnEvent('FLAG_CREATED')
 export class FlagCreatedEventConsumer implements EventConsumer<FlagCreated> {
   constructor(
-    // @InjectQueryRepository(FlagViewModel)
-    @Inject(getQueryRepositoryInjectionToken(FlagViewModel))
+    @InjectQueryRepository(FlagViewModel)
     private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 

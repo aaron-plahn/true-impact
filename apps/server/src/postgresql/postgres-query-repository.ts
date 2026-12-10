@@ -96,7 +96,7 @@ export class PostgresQueryRepository<
 
   remove(
     _identifiablePartial: UniquelyIdentifiable,
-    _paths: string[],
+    _paths: string[][],
   ): Promise<void> {
     throw new Error('Method not implemented.');
   }

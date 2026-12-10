@@ -23,6 +23,12 @@ type ArrayBracketPath<
         : `[${K}]` | `[${K}].${Path<NonNullable<T[K]>, Prev[D]>}`;
     }[keyof T & `${number}`];
 
+/**
+ * We aren't using this because:
+ * 1. there were apparent performance issues on our first attempt
+ * 2. we are using `string[]` not `{.,.,.,.}` as the former is already supported by
+ * `pg` and the latter is an implementation detail thereof.
+ */
 // 1. Generates all valid paths (both whole arrays and bracket-indexed elements)
 export type Path<T, D extends number = 5> = [D] extends [never]
   ? never

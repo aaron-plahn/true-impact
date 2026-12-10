@@ -78,8 +78,6 @@ export class FlagController implements OnModuleInit {
   ): Promise<FlagViewModelClientDto | TrueImpactError | null> {
     const result = await this.flagQueryService.fetchById(id);
 
-    console.log({ result });
-
     return result;
   }
 

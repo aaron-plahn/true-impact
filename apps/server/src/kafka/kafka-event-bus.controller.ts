@@ -14,10 +14,14 @@ import { Controller, OnModuleInit } from '../libs/framework';
  * TODO We might want a separate event bus per feature \ topic.
  */
 @Controller()
-export class KafkaEventBusController implements OnModuleInit {
+export class EventDispatchController implements OnModuleInit {
   // TODO include `unsubscribe` callback?
   private readonly subscriptions: [EventPredicate, EventConsumer][] = [];
 
+  /**
+   * TODO Consider injecting a `resolver` as in the `CommandHandlerService`.
+   * This would allow us to have scoped event handlers.
+   */
   constructor(
     private readonly discoveryService: DiscoveryService,
     private readonly reflector: Reflector,
@@ -40,7 +44,7 @@ export class KafkaEventBusController implements OnModuleInit {
   register(
     pattern: EventMatcher,
     eventConsumer: EventConsumer,
-  ): KafkaEventBusController {
+  ): EventDispatchController {
     this.subscriptions.push([
       typeof pattern === 'string' ? (event) => event.type === pattern : pattern,
       eventConsumer,

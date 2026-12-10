@@ -1,12 +1,11 @@
 import { type IQueryRepository } from '../../../libs/cqrs-es';
 import { TrueImpactError } from '../../../libs/data-types';
-import { Inject } from '../../../libs/framework';
-import { getQueryRepositoryInjectionToken } from '../../../postgresql/get-query-repository-injection-token';
+import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
 import { FlagViewModel, FlagViewModelClientDto } from './flag.view-model';
 
 export class FlagQueryService {
   constructor(
-    @Inject(getQueryRepositoryInjectionToken(FlagViewModel))
+    @InjectQueryRepository(FlagViewModel)
     private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 
@@ -17,6 +16,7 @@ export class FlagQueryService {
 
     if (!searchResult) {
       // TODO ensure this maps to a 404 in the response interceptor
+      // The place to do this will be in a dedicated `FlagQueries` test which we will write when we add complex filters.
       return new TrueImpactError(
         `Failed to fetch flag [${id}], as there is no flag with this ID.`,
       );
