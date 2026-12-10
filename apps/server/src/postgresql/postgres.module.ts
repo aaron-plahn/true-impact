@@ -12,7 +12,10 @@ import { Ctor, TrueImpactError } from '../libs/data-types';
 import { EventFactory } from './event-factory';
 import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresEventRepository } from './postgres-event.repository';
-import { PostgresQueryRepository } from './postgres-query-repository';
+import {
+  buildTableNameFromViewModelCtor,
+  PostgresQueryRepository,
+} from './postgres-query-repository';
 import { PostgresTestHelper } from './postgres-test-helper';
 
 export const PG_POOL_INJECTION_TOKEN = 'PG_POOL';
@@ -27,7 +30,7 @@ export class PostgresModule implements OnModuleDestroy {
     const providers = ViewModelCtors.map((ViewModelCtor) => ({
       provide: getQueryRepositoryInjectionToken(ViewModelCtor),
       useFactory: async (pool: Pool) => {
-        const tableName = `${ViewModelCtor.name.toLowerCase()}__VIEWS`;
+        const tableName = buildTableNameFromViewModelCtor(ViewModelCtor);
 
         await pool.query(`
           CREATE TABLE IF NOT EXISTS ${tableName} (

@@ -3,6 +3,18 @@ import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
 import { clonePlainObject } from '../libs/data-types';
 import { Ctor, DeepPartial } from '../libs/data-types/utility-types';
 
+export const buildTableNameFromViewModelCtor = (
+  ViewModelCtor: Ctor<UniquelyIdentifiable>,
+): string => {
+  const tablePrefix = ViewModelCtor.name
+    .replace('ViewModel', '')
+    .replace(/[A-Z]/g, (letter, index) =>
+      index === 0 ? letter : `_${letter.toLowerCase()}`,
+    );
+
+  return `${tablePrefix}__views`;
+};
+
 interface PostgresViewDocument<
   TView extends UniquelyIdentifiable = UniquelyIdentifiable,
 > {
@@ -11,6 +23,10 @@ interface PostgresViewDocument<
   data: Omit<TView, 'id'>;
 }
 
+/**
+ * This is tested thoroughly via its use in feature modules (especially scenario tests).
+ * It's not worth our time to maintain an integration test.
+ */
 export class PostgresQueryRepository<
   TView extends UniquelyIdentifiable = UniquelyIdentifiable,
 > implements IQueryRepository<TView> {
@@ -21,7 +37,7 @@ export class PostgresQueryRepository<
     private readonly pool: Pool,
   ) {
     // TODO camel case to snake case? Right now WidgetRatingViewModel -> widgetrating__views
-    this.tableName = `${ViewModelCtor.name.toLowerCase().replace('ViewModel', '')}__views`;
+    this.tableName = buildTableNameFromViewModelCtor(ViewModelCtor);
   }
 
   async fetchById({ id }: UniquelyIdentifiable): Promise<TView | null> {
@@ -61,8 +77,6 @@ export class PostgresQueryRepository<
     const rawResult = await this.pool.query<PostgresViewDocument>(query);
 
     return rawResult.rows.map((row) => {
-      console.log({ ROWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW: row });
-
       return this.buildViewFromDoc(row.id, row.data);
     });
   }
