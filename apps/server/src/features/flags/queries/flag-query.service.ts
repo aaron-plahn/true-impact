@@ -1,20 +1,19 @@
-import { getQueryRepositoryInjectionToken } from 'src/postgresql/postgres.module';
+import { type IQueryRepository } from '../../../libs/cqrs-es';
 import { TrueImpactError } from '../../../libs/data-types';
 import { Inject } from '../../../libs/framework';
-import { Flag } from '../models';
-import type { IFlagQueryRepository } from './flag-query-repository.interface';
+import { getQueryRepositoryInjectionToken } from '../../../postgresql/get-query-repository-injection-token';
 import { FlagViewModel, FlagViewModelClientDto } from './flag.view-model';
 
 export class FlagQueryService {
   constructor(
     @Inject(getQueryRepositoryInjectionToken(FlagViewModel))
-    private readonly flagQueryRepository: IFlagQueryRepository,
+    private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 
   async fetchById(
     id: string,
   ): Promise<FlagViewModelClientDto | TrueImpactError> {
-    const searchResult = await this.flagQueryRepository.fetchById(id);
+    const searchResult = await this.flagQueryRepository.fetchById({ id });
 
     if (!searchResult) {
       // TODO ensure this maps to a 404 in the response interceptor
@@ -32,9 +31,5 @@ export class FlagQueryService {
     const domainModels = await this.flagQueryRepository.fetchMany();
 
     return domainModels.map((vm) => vm.toClientDto());
-  }
-
-  private buildViewModel(domainModel: Flag): FlagViewModelClientDto {
-    return FlagViewModel.fromDomainModel(domainModel).toClientDto();
   }
 }

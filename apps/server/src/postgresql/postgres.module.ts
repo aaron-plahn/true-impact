@@ -10,17 +10,12 @@ import { Client, Pool } from 'pg';
 import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
 import { Ctor, TrueImpactError } from '../libs/data-types';
 import { EventFactory } from './event-factory';
+import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresEventRepository } from './postgres-event.repository';
 import { PostgresQueryRepository } from './postgres-query-repository';
 import { PostgresTestHelper } from './postgres-test-helper';
 
 export const PG_POOL_INJECTION_TOKEN = 'PG_POOL';
-
-export const getQueryRepositoryInjectionToken = (
-  ViewModelCtor: Ctor<UniquelyIdentifiable>,
-) => {
-  return `${ViewModelCtor.name}_QUERY_REPOSITORY_INJECTION_TOKEN`;
-};
 
 @Module({})
 export class PostgresModule implements OnModuleDestroy {

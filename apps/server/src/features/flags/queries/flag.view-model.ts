@@ -49,17 +49,14 @@ export class FlagViewModel {
   label: string;
   description: string;
 
-  constructor({
-    id,
-    revision,
-    label,
-    description,
-  }: {
+  constructor(dto: {
     id: string;
     revision: string;
     label: string;
     description: string;
   }) {
+    const { id, revision, label, description } = dto;
+
     this.id = id;
 
     this.revision = revision;

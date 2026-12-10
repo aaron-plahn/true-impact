@@ -90,8 +90,14 @@ import { FlagQueryService, FlagViewModel } from './queries';
               return moduleRef.get(injectionToken);
             },
           },
+          /**
+           * TODO We need to pull events from our event store into the messaging queue.
+           * At that point, we can do away with this event publisher.
+           */
           {
             publishEvent: (e: DomainEvent) => {
+              console.log(`PUBLISHHHHHHHHHHHHHHHHHH: ${e.type}`);
+
               // We promisify the Observable because we find promises easier to reason about and especially to debug
               return lastValueFrom(
                 kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {

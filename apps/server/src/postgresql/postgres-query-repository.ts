@@ -1,4 +1,3 @@
-import { plainToInstance } from 'class-transformer';
 import { Pool } from 'pg';
 import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
 import { clonePlainObject } from '../libs/data-types';
@@ -28,7 +27,7 @@ export class PostgresQueryRepository<
   async fetchById({ id }: UniquelyIdentifiable): Promise<TView | null> {
     const query = `
     SELECT * from ${this.tableName}
-    WHERE id = $1
+    WHERE id = $1;
     `;
 
     const rawResult = await this.pool
@@ -50,13 +49,22 @@ export class PostgresQueryRepository<
 
     const { data } = rawResult.rows[0];
 
-    Object.assign(data, { id });
-
-    return plainToInstance(this.ViewModelCtor, data);
+    return this.buildViewFromDoc(id, data);
   }
 
-  fetchMany(): Promise<TView[]> {
-    throw new Error('Method not implemented.');
+  async fetchMany(): Promise<TView[]> {
+    const query = `
+    SELECT * FROM ${this.tableName};
+    `;
+    // WHERE -> CompileWhereFilters(userQuery)
+
+    const rawResult = await this.pool.query<PostgresViewDocument>(query);
+
+    return rawResult.rows.map((row) => {
+      console.log({ ROWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW: row });
+
+      return this.buildViewFromDoc(row.id, row.data);
+    });
   }
 
   async create(view: TView): Promise<void> {
@@ -104,5 +112,20 @@ export class PostgresQueryRepository<
     `;
 
     await this.pool.query(query, [path, JSON.stringify(newValue), id]);
+  }
+
+  // can we make this private so it is not visible in ordinary dev?
+  async clear() {
+    const query = `
+    TRUNCATE TABLE ${this.tableName};
+    `;
+
+    await this.pool.query(query);
+  }
+
+  private buildViewFromDoc(id: string, doc: object): TView {
+    Object.assign(doc, { id });
+
+    return new this.ViewModelCtor(doc); // plainToInstance(this.ViewModelCtor, doc);
   }
 }

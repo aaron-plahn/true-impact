@@ -137,7 +137,9 @@ describe(`Client Management Scenarios`, () => {
                   await httpClient.get(`${clientIndexEndpoint}/${ack.id}`)
                 ).data as ClientViewModelClientDto;
 
-                expect(updated.community?.id).toBe(undefined);
+                expect(
+                  (updated.community as CommunityViewModelClientDto)?.id,
+                ).toBe(undefined);
 
                 expect(updated.isIndigenous).toBe('Yes');
 
@@ -166,7 +168,9 @@ describe(`Client Management Scenarios`, () => {
                   ).data as ClientViewModelClientDto;
 
                   // shouldn't this be .communityId ?
-                  expect(newClient.community?.id).toBe(communityId);
+                  expect(
+                    (newClient.community as CommunityViewModelClientDto)?.id,
+                  ).toBe(communityId);
 
                   expect(newClient.fullName.firstName).toBe(clientFirstName);
 
@@ -216,7 +220,9 @@ describe(`Client Management Scenarios`, () => {
                   await httpClient.get(`${clientIndexEndpoint}/${ack.id}`)
                 ).data as ClientViewModelClientDto;
 
-                expect(newClient.community?.id).toBe(undefined);
+                expect(
+                  (newClient.community as CommunityViewModelClientDto)?.id,
+                ).toBe(undefined);
 
                 expect(newClient.isIndigenous).toBe('No');
 
@@ -272,7 +278,9 @@ describe(`Client Management Scenarios`, () => {
 
                 expect(newClient.fullName.lastName).toBe(clientLastName);
 
-                expect(newClient.community?.id).toBe(undefined);
+                expect(
+                  (newClient.community as CommunityViewModelClientDto)?.id,
+                ).toBe(undefined);
               },
             });
           });
@@ -403,7 +411,9 @@ describe(`Client Management Scenarios`, () => {
                   await httpClient.get(`${clientIndexEndpoint}/${acks[0].id}`)
                 ).data as ClientViewModelClientDto;
 
-                expect(updated.community?.id).toBe(communityId);
+                expect(
+                  (updated.community as CommunityViewModelClientDto)?.id,
+                ).toBe(communityId);
 
                 expect(updated.isIndigenous).toBe('Yes');
               },
@@ -431,7 +441,9 @@ describe(`Client Management Scenarios`, () => {
 
                 expect(updated.isIndigenous).toBe('Yes');
 
-                expect(updated.community?.id).toBe(communityId);
+                expect(
+                  (updated.community as CommunityViewModelClientDto)?.id,
+                ).toBe(communityId);
               },
             });
           });

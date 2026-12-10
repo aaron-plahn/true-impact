@@ -5,7 +5,7 @@ import {
   type IQueryRepository,
 } from '../../../libs/cqrs-es';
 import { Inject, Injectable } from '../../../libs/framework';
-import { getQueryRepositoryInjectionToken } from '../../../postgresql/postgres.module';
+import { getQueryRepositoryInjectionToken } from '../../../postgresql/get-query-repository-injection-token';
 import { FlagViewModel } from '../queries';
 import { FlagCreated } from './flag-created.event';
 

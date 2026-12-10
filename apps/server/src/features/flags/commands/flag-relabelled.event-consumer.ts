@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { getQueryRepositoryInjectionToken } from 'src/postgresql/postgres.module';
+import { getQueryRepositoryInjectionToken } from 'src/postgresql/get-query-repository-injection-token';
 import {
   EventConsumer,
   OnEvent,
@@ -22,6 +22,10 @@ export class FlagRelabelledEventConsumer implements EventConsumer<FlagRelabelled
       aggregateCompositeIdentifier: { id },
     },
   }: FlagRelabelled): Promise<void> {
+    console.log(
+      'HANDLING FLAG RELABELLED CLEANUPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP',
+    );
+
     // TODO ensure revision is incremented
     await this.flagQueryRepository.replace(
       { id },

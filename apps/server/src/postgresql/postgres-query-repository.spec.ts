@@ -4,12 +4,9 @@ import { Test } from '@nestjs/testing';
 import { plainToClass } from 'class-transformer';
 import { Pool } from 'pg';
 import { clonePlainObject } from '../libs/data-types';
+import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresQueryRepository } from './postgres-query-repository';
-import {
-  getQueryRepositoryInjectionToken,
-  PG_POOL_INJECTION_TOKEN,
-  PostgresModule,
-} from './postgres.module';
+import { PG_POOL_INJECTION_TOKEN, PostgresModule } from './postgres.module';
 
 class WidgetViewModel {
   id: string;

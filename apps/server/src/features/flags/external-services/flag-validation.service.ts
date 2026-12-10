@@ -1,6 +1,8 @@
 import { Inject } from '@nestjs/common';
+import { CommandHandlerService, ICommandFsa } from 'src/libs/cqrs-es';
 import { IFlagServiceForSurveyImports } from '../../../features/survey/survey-management';
 import { TrueImpactError } from '../../../libs/data-types';
+import { CreateFlag } from '../commands';
 import { FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN } from '../constants';
 import { Flag } from '../models';
 import type { IFlagCommandRepository } from '../repositories';
@@ -17,6 +19,7 @@ export class FlagValidationService implements IFlagServiceForSurveyImports {
   constructor(
     @Inject(FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN)
     private readonly commandRepository: IFlagCommandRepository,
+    private readonly commandHandlerService: CommandHandlerService,
   ) {}
 
   /**
@@ -93,13 +96,21 @@ export class FlagValidationService implements IFlagServiceForSurveyImports {
       if (buildResult instanceof Error) {
         results.push(buildResult);
       } else {
+        const createFlagFsa: ICommandFsa<CreateFlag> = {
+          type: 'CREATE_FLAG',
+          payload: {
+            label,
+            description,
+          },
+        };
+
         /**
-         * Note that it would be better to only create flags if every flag builds.
-         * But given that some flags already exist and we need to maintain the orginally
-         * indices in our results array, we have opted to eagerly persist successfully
-         * built flags in order to keep the present algorithm simple.
+         * Note that we defer to the command handler here to avoid creating a "side channel" way to
+         * execute state changes. Also, in early iterations the command handler is responsible for
+         * publishing events so bypassing this breaks view synchronization.
          */
-        const creationResult = await this.commandRepository.create(buildResult);
+        const creationResult =
+          await this.commandHandlerService.execute(createFlagFsa);
 
         results.push(
           creationResult instanceof Error
