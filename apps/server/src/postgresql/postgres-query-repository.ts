@@ -1,7 +1,11 @@
 import { Pool } from 'pg';
 import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
 import { clonePlainObject } from '../libs/data-types';
-import { Ctor, DeepPartial } from '../libs/data-types/utility-types';
+import {
+  Ctor,
+  DeepOverrides,
+  DeepPartial,
+} from '../libs/data-types/utility-types';
 
 export const buildTableNameFromViewModelCtor = (
   ViewModelCtor: Ctor<UniquelyIdentifiable>,
@@ -49,9 +53,6 @@ export class PostgresQueryRepository<
     const rawResult = await this.pool
       .query<PostgresViewDocument>(query, [id])
       .catch((e) => {
-        /**
-         * This should land in a dead-letter-queue if it happens repeatedly.
-         */
         throw e;
       });
 
@@ -87,8 +88,7 @@ export class PostgresQueryRepository<
       VALUES ($1,$2::jsonb);
       `;
 
-    // @ts-expect-error Fix this
-    const dto = clonePlainObject(view, {});
+    const dto = clonePlainObject(view, {} as DeepOverrides<TView>);
 
     delete dto['id'];
 
@@ -129,7 +129,7 @@ export class PostgresQueryRepository<
   }
 
   // can we make this private so it is not visible in ordinary dev?
-  async clear() {
+  private async clear() {
     const query = `
     TRUNCATE TABLE ${this.tableName};
     `;
