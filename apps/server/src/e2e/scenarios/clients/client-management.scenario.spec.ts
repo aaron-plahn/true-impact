@@ -482,6 +482,7 @@ describe(`Client Management Scenarios`, () => {
             it(`should add a first flag`, async () => {
               await assertCommandScenarioSuccess({
                 httpClient,
+                msToWiatForViewSync: 300,
                 endpoint: commandsEndpointForClients,
                 stream: TestCommandStream.first(CreateClient, {
                   communityId: communityId,
@@ -508,6 +509,7 @@ describe(`Client Management Scenarios`, () => {
               it(`should add the additional flag`, async () => {
                 await assertCommandScenarioSuccess({
                   httpClient,
+                  msToWiatForViewSync: 300,
                   endpoint: commandsEndpointForClients,
                   stream: TestCommandStream.first(CreateClient, {
                     communityId: communityId,
