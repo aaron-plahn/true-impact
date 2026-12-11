@@ -5,7 +5,7 @@ import { assertCommandScenarioSuccess } from '../utils';
 import { signInAsAdmin, signOut } from '../utils/sign-in';
 import { TestHttpClient } from '../utils/test-http-client';
 
-const port = process.env.API_PORT;
+const port = 3234;
 
 const baseEndpoint = `http://localhost:${port}`;
 
