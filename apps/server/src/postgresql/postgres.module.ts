@@ -7,8 +7,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import { Client, Pool } from 'pg';
-import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
+import { UniquelyIdentifiable } from '../libs/cqrs-es';
 import { Ctor, TrueImpactError } from '../libs/data-types';
+import { NotificationService } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresEventRepository } from './postgres-event.repository';
@@ -29,7 +30,10 @@ export class PostgresModule implements OnModuleDestroy {
   ): DynamicModule {
     const providers = ViewModelCtors.map((ViewModelCtor) => ({
       provide: getQueryRepositoryInjectionToken(ViewModelCtor),
-      useFactory: async (pool: Pool) => {
+      useFactory: async (
+        pool: Pool,
+        notificationService: NotificationService,
+      ) => {
         const tableName = buildTableNameFromViewModelCtor(ViewModelCtor);
 
         await pool.query(`
@@ -39,10 +43,10 @@ export class PostgresModule implements OnModuleDestroy {
         );`);
 
         return Promise.resolve(
-          new PostgresQueryRepository(ViewModelCtor, pool),
+          new PostgresQueryRepository(ViewModelCtor, pool, notificationService),
         );
       },
-      inject: [PG_POOL_INJECTION_TOKEN],
+      inject: [PG_POOL_INJECTION_TOKEN, NotificationService],
     }));
 
     return {

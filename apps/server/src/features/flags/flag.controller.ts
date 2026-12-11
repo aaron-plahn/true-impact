@@ -1,5 +1,7 @@
-import { Inject, OnModuleInit, UseGuards } from '@nestjs/common';
+import { Inject, OnModuleInit, Sse, UseGuards } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
+import { Observable } from 'rxjs';
+import { buildTableNameFromViewModelCtor } from 'src/postgresql/postgres-query-repository';
 import { AdminRbacAuthGuard } from '../../auth/guards';
 import type { ICommandFsa } from '../../libs/cqrs-es';
 import { CommandHandlerService, CommandResult } from '../../libs/cqrs-es';
@@ -18,6 +20,7 @@ import {
   DetailQueryEndpoint,
   IdParam,
   IndexQueryEndpoint,
+  NotificationService,
   Post,
   QueryResponseInterceptor,
   ResourceNotFoundFilter,
@@ -29,7 +32,11 @@ import {
   FLAG_AGGREGATE_TYPE,
   FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN,
 } from './constants';
-import { FlagQueryService, FlagViewModelClientDto } from './queries';
+import {
+  FlagQueryService,
+  FlagViewModel,
+  FlagViewModelClientDto,
+} from './queries';
 import type { IFlagCommandRepository } from './repositories';
 
 const schema = convertToOpenApiSchema(
@@ -47,6 +54,7 @@ export class FlagController implements OnModuleInit {
     private readonly commandHandlerService: CommandHandlerService,
     @Inject(FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN)
     private readonly flagCommandRepository: IFlagCommandRepository,
+    private readonly updateNotificationService: NotificationService,
   ) {}
 
   // TODO @CommandExecutionEndpoint
@@ -81,6 +89,24 @@ export class FlagController implements OnModuleInit {
     return result;
   }
 
+  @UseGuards(AdminRbacAuthGuard)
+  @Sse('updates/:id')
+  @ApiOkResponse({
+    description:
+      'Server-Sent Events containing PATH JSON updates to the given view',
+    content: {
+      'text/event-stream': {
+        // TODO include this
+        schema: {},
+      },
+    },
+  })
+  streamUpdates(@IdParam() id: string): Observable<MessageEvent> {
+    const channelKey = `${buildTableNameFromViewModelCtor(FlagViewModel)}/${id}`;
+
+    return this.updateNotificationService.subscribe(channelKey);
+  }
+
   // TODO do we want to use an interceptor to convert view models to client-facing DTOs insead of doing it explicitly lower down?
   @UseGuards(AdminRbacAuthGuard)
   @IndexQueryEndpoint()
@@ -108,8 +134,8 @@ export class FlagController implements OnModuleInit {
     /**
      * TODO If we break out a separate command controller, move clearing the flag events there.
      */
-    // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    // @ts-expect-error This will only works because the private, concrete implementation has a `clear` method
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     await this.flagCommandRepository.clear(FLAG_AGGREGATE_TYPE);
 
     await /**

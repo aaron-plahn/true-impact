@@ -2,22 +2,32 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 109
+
+In this PR, we create a server sent events channel for streaming updates to flags. This ensures that the UX doesn't fall out of sync in a way that doesn't require reloading the entire screen on changed. I.e., it gives us a mechanism of fine-grained reactivity.
+
 ## 108
+
 In this PR, we introduce a dedicated database for queries and use this to optimize flag queries. This ensures that queries remain fast as the amount of data grows.
 
 ## 107
+
 In this PR, we introduce a proper messaging queue with Kafka. This will lays the ground work for proactive optimizations that will ensure the system is fast with large amounts of data.
 
 ## 106
+
 In this PR, we improve the visual design of forms in the web client.
 
 ## 105
+
 In this PR, we limit the view for a completed survey to only the chosen responses. This is based on user feedback in our most recent demo.
 
 ## 104
+
 In this PR we add custom presentation logic for survey reports when the "Medicine Wheel" analyzer has been configured.
 
 ## 103
+
 In this PR, we add a UI e2e test of a draft Employee Evaluation survey. This survey consists of 4 blocks of questions, each of which targets a different
 quadrant of a Medicine Wheel. Each block is flat, i.e., there are no follow-up questions. In the future, we will support making a survey's reports visible to a participant immediately upon completion.
 
@@ -25,62 +35,75 @@ Also, note that for now employees will complete this survey anonymously,
 print the result, and send this to their supervisor. In the future, the survey will target an Employee as a Participant. At this point, we may support allowing employees and the supervisor (survey request initiatior subject to permissions) to interactively review the survey.
 
 ## 102
+
 In this PR, we update our test of the client detail's admin UX to ensure that the "community" is not rendered whenever the
 client is known to be non-indigenous. We also tweak some details of this test to avoid the need to modify any tests in
 refactor PR #101.
 
 ## 101
+
 This PR involves a big refactor in which we generate command forms for the client detail view on the server from the command schema using our internal `Server Driven UI` API. This will allow us to move significantly faster for all future admin UX features. We relied heavily on our recently enhanced UI e2e test suite for confidence in getting this refactor right.
 
 ## 100
+
 In this PR, we add a UI e2e test for completing a survey as a client and reviewing the results and custom reports as an admin.
 
 ## 99
+
 In this PR, we introduce client-side form validation to all command forms in the survey detail page.
 
 ## 98
+
 In this PR, we introduce client-side form validation to the "ADD_COMMUNITY_AFFILIATION_FOR_CLIENT"
 form in the client-detail view.
 
 ## 97
+
 In this PR, we improve the UX for CREATE_CLIENT by validating required fields client-side.
 
 ## 96
+
 In this PR, we test the search experience in the client index page.
 
 ## 95
+
 In this PR, we add an automated browser test of the client detail page. We ensure that all properties are displayed correctly
 for clients with and without communities and of unknown Indigenous identities. We also test an admin's ability to add
 a community for an existing client when said client's community affiliation was previously unknown.
 
 ## 94
+
 In this PR, we add an automated browser test of the client creation workflow. We focus on the happy paths (valid test cases)
 and will circle back to edge cases when making the behaviour more robust to error states.
 
 ## 93
+
 In this PR, we pin our container for running our autmoated browser ("UI e2e") tests in the CI system to Ubuntu 24.04. We previously used the "latest" tag which spontaneously broke our job without warning. We intend to diagnose and fix the difference with 26.04 that breaks the `ui-e2e` job in the CI in the near future.
 
 ## 92
+
 In this PR, we include a client's survey responses in their detail view.
 
 ## 91
+
 In this PR, we support creating a new client in the web client. We also update the
 client detail view to allow the user to select a community for a client whose community
 is currently unknown. To support this, we have introduced an active search pattern for
 dynamic selection of communities in a command form that requires a community ID.
 
 ## 90
+
 In this PR, we implement a detail page for client management.
 
 ## 89
-In this PR, we levarage a server-driven UI active search approach to implement an index table view of clients.
 
+In this PR, we levarage a server-driven UI active search approach to implement an index table view of clients.
 
 ## 88
 
 In this PR, we introduce active search for client index queries.
 
-## 87 
+## 87
 
 In this PR, we update NodeJS to 24.22.1.
 
