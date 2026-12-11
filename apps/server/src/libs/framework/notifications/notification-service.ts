@@ -1,8 +1,15 @@
 import { filter, map, Observable, Subject } from 'rxjs';
 import { Injectable } from '../controllers/injectable.decorator';
 
+export type ReplaceOperation = {
+  op: 'add' | 'replace' | 'test';
+  path: string;
+  value: unknown;
+};
+
 export type JsonPatchOperation =
-  | { op: 'add' | 'replace' | 'test'; path: string; value: unknown }
+  | ReplaceOperation
+  | { op: 'add' | 'test'; path: string; value: unknown }
   | { op: 'remove'; path: string }
   | { op: 'move' | 'copy'; from: string; path: string };
 
@@ -11,7 +18,7 @@ type AggregateUpdatePayload = {
 };
 
 type AggregateUpdateMessage = {
-  // aggregateType/aggregateId
+  // viewTableName/aggregateId
   channelKey: string;
   payload: AggregateUpdatePayload;
 };
@@ -25,30 +32,12 @@ export class NotificationService {
       channelKey,
       payload,
     });
-
-    console.log({ publisheddddddddddddddddDDD: { channelKey, payload } });
   }
 
   subscribe(channelKey: string): Observable<MessageEvent> {
     return this.event$.asObservable().pipe(
-      filter((event) => {
-        const isForMe = event.channelKey === channelKey;
-
-        console.log({
-          survivesFILTERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR: isForMe,
-          channelKey,
-          eventChannelKey: event.channelKey,
-        });
-
-        return isForMe;
-      }),
-      map((event) => {
-        console.log({
-          MAPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP: event,
-        });
-
-        return { data: event.payload } as MessageEvent;
-      }),
+      filter((event) => event.channelKey === channelKey),
+      map((event) => ({ data: event.payload }) as MessageEvent),
     );
   }
 }

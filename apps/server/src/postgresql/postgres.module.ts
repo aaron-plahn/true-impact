@@ -7,9 +7,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import { Client, Pool } from 'pg';
-import { UniquelyIdentifiable } from 'src/libs/cqrs-es';
-import { NotificationService } from 'src/libs/framework';
+import { UniquelyIdentifiable } from '../libs/cqrs-es';
 import { Ctor, TrueImpactError } from '../libs/data-types';
+import { NotificationService } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { getQueryRepositoryInjectionToken } from './get-query-repository-injection-token';
 import { PostgresEventRepository } from './postgres-event.repository';

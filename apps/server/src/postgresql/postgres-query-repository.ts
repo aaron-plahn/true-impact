@@ -1,5 +1,5 @@
 import { Pool } from 'pg';
-import { NotificationService } from 'src/libs/framework';
+import { NotificationService, ReplaceOperation } from 'src/libs/framework';
 import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
 import { clonePlainObject } from '../libs/data-types';
 import {
@@ -129,14 +129,14 @@ export class PostgresQueryRepository<
 
     await this.pool.query(query, [path, JSON.stringify(newValue), id]);
 
+    const jsonPatch: ReplaceOperation = {
+      op: 'replace',
+      path: `/${path.join('/')}`,
+      value: newValue,
+    };
+
     this.updateNotificationService.publish(`${this.tableName}/${id}`, {
-      updates: [
-        {
-          op: 'replace',
-          path: `/${path.join('/')}`,
-          value: newValue,
-        },
-      ],
+      updates: [jsonPatch],
     });
   }
 

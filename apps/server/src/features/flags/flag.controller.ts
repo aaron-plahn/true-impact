@@ -89,7 +89,7 @@ export class FlagController implements OnModuleInit {
     return result;
   }
 
-  // @UseGuards(AdminRbacAuthGuard)
+  @UseGuards(AdminRbacAuthGuard)
   @Sse('updates/:id')
   @ApiOkResponse({
     description:
@@ -105,7 +105,6 @@ export class FlagController implements OnModuleInit {
     const channelKey = `${buildTableNameFromViewModelCtor(FlagViewModel)}/${id}`;
 
     return this.updateNotificationService.subscribe(channelKey);
-    // .pipe(take(3));
   }
 
   // TODO do we want to use an interceptor to convert view models to client-facing DTOs insead of doing it explicitly lower down?
