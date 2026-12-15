@@ -861,7 +861,7 @@ export class SurveyResponseRecord extends EventSourcedAggregateRoot {
             participant: participantCompositeIdentifier,
           },
           // This should probably be assigned at a higher level as the current user and environment may be part of the meta
-          metadata: {
+          meta: {
             // TODO populate this
           },
         }),
