@@ -85,7 +85,7 @@ describe(`Flag Management Scenarios`, () => {
 
       describe(`when creating a second flag`, () => {
         describe(`when the label is unique`, () => {
-          it(`should have a test`, async () => {
+          it(`should create the second flag`, async () => {
             // Arrange
             await assertCommandSuccess({
               httpClient,
@@ -95,13 +95,14 @@ describe(`Flag Management Scenarios`, () => {
               }),
             });
 
-            await assertCommandSuccess({
+            await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 500,
               endpoint: flagCommandsEndpoint,
-              commandFsa: TestCommandStream.buildOne(CreateFlag, {
+              stream: TestCommandStream.first(CreateFlag, {
                 label: 'new label',
               }),
-              assertSuccess: async () => {
+              onSuccess: async () => {
                 const indexResult = (await httpClient.get(flagIndexEndpoint))
                   .data as FlagViewModel[];
 
@@ -179,6 +180,7 @@ describe(`Flag Management Scenarios`, () => {
             await assertCommandScenarioSuccess({
               httpClient,
               endpoint: flagCommandsEndpoint,
+              msToWiatForViewSync: 800,
               stream: relabelFlag,
               onSuccess: async (acks) => {
                 const updated = (
@@ -195,13 +197,20 @@ describe(`Flag Management Scenarios`, () => {
           describe(`by another flag`, () => {
             describe(`that was created with this label`, () => {
               it(`should return the expected error response`, async () => {
-                // Arrange
-                await assertCommandSuccess({
+                await assertCommandScenarioSuccess({
                   httpClient,
+                  msToWiatForViewSync: 300,
                   endpoint: flagCommandsEndpoint,
-                  commandFsa: TestCommandStream.buildOne(CreateFlag, {
+                  stream: TestCommandStream.first(CreateFlag, {
                     label: repeatedFlagLabel,
                   }),
+                  onSuccess: async (acks) => {
+                    const result = await httpClient.get(
+                      `${flagIndexEndpoint}/${acks[0].id}`,
+                    );
+
+                    expect(result.status).toBe(HttpStatusCode.Ok);
+                  },
                 });
 
                 // Act \ Assert
