@@ -75,20 +75,11 @@ import { USER_AGGREGATE_TYPE } from './user.composite-identifier';
     {
       provide: CommandHandlerService,
       useFactory: (moduleRef: ModuleRef) => {
-        const commandHandlerService = new CommandHandlerService(
-          {
-            resolve(injectionToken) {
-              return moduleRef.get(injectionToken);
-            },
+        const commandHandlerService = new CommandHandlerService({
+          resolve(injectionToken) {
+            return moduleRef.get(injectionToken);
           },
-          // Can't we do this in a write hook on the DB?
-          {
-            publishEvent: (_e) => {
-              // TODO User Events Gateway
-              return Promise.resolve();
-            },
-          },
-        );
+        });
 
         commandHandlerService
           .register({

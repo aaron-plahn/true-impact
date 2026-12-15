@@ -6,7 +6,6 @@ import { AuthModule } from '../../auth/auth.module';
 import { InMemoryQueryRepository } from '../../common/persistence';
 import {
   CommandHandlerService,
-  DomainEvent,
   EVENT_REPOSITORY_INJECTION_TOKEN,
   EventSourcedCommandRepository,
   IEventRepository,
@@ -83,36 +82,11 @@ import { FlagQueryService, FlagViewModel } from './queries';
     {
       provide: CommandHandlerService,
       useFactory: (moduleRef: ModuleRef, _kafkaClient: ClientKafka) => {
-        const commandHandlerService = new CommandHandlerService(
-          {
-            resolve(injectionToken) {
-              return moduleRef.get(injectionToken);
-            },
+        const commandHandlerService = new CommandHandlerService({
+          resolve(injectionToken) {
+            return moduleRef.get(injectionToken);
           },
-          /**
-           * TODO We need to pull events from our event store into the messaging queue.
-           * At that point, we can do away with this event publisher.
-           */
-          {
-            publishEvent: (e: DomainEvent) => {
-              console.log({
-                oldPublisherrrRemoveMEEEEEEEEEEEEE: JSON.stringify(e),
-              });
-
-              return Promise.resolve();
-              // We promisify the Observable because we find promises easier to reason about and especially to debug
-              // return lastValueFrom(
-              //   kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {
-              //     key: e.payload.aggregateCompositeIdentifier.id,
-              //     value: e,
-              //     headers: {
-              //       'event-type': e.type,
-              //     },
-              //   }),
-              // );
-            },
-          },
-        );
+        });
 
         commandHandlerService
           .register({

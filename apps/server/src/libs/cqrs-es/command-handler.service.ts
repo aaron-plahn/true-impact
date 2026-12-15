@@ -50,20 +50,7 @@ export class CommandHandlerService {
    * a strategy pattern for dry runs, or potentially to have tenant-scoped requests that
    * leverage different databases at run-time.
    */
-  constructor(
-    private readonly resolver: ICommandHandlerResolver,
-    /**
-     * This doesn't belong here. In the long run, we want on out-of-band messaging queue
-     * that will publish events async after the command ack \ nack has already been returned in-band.
-     */
-    private readonly eventPublisher: {
-      publishEvent: (event: unknown) => Promise<void>;
-    } = {
-      publishEvent: (_e) => {
-        return Promise.resolve();
-      },
-    },
-  ) {}
+  constructor(private readonly resolver: ICommandHandlerResolver) {}
 
   register({
     CommandPayloadCtor,
@@ -156,22 +143,11 @@ export class CommandHandlerService {
         ),
       ]);
 
-    if (!(executionResult instanceof Error)) {
-      const { events } = executionResult;
-
-      /**
-       * Eventually we will
-       * 1. publish domain events out of process (no await below)
-       * 2. discover these events not from command handler acknowledgements
-       * but from a write hook on the event store.
-       * 3. rely on a production-grade messaging queue for this communication
-       */
-      if (Array.isArray(events)) {
-        for (const e of events) {
-          await this.eventPublisher.publishEvent(e);
-        }
-      }
-    }
+    /**
+     * Note that events are pulled directly from the event store for publication
+     * via an ad hoc Change Data Capture mechanism we built using the transactional
+     * outbox pattern and polling.
+     */
 
     return executionResult;
   }
