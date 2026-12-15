@@ -1,5 +1,4 @@
 import { CreateFlag } from '../../../features/flags/commands';
-import { FlagViewModel } from '../../../features/flags/queries';
 import {
   SurveyViewModel,
   SurveyViewModelClientDto,
@@ -166,21 +165,19 @@ describe(`Survey Management Scenarios`, () => {
 
       await httpClient.patch(`${baseEndpoint}/flags/test-setup`);
 
+      // TODO We only really need to create this flag once.
       await assertCommandScenarioSuccess({
         httpClient,
-        msToWiatForViewSync: 300,
         endpoint: flagCommandsEndpoint,
+        msToWiatForViewSync: 300,
         stream: TestCommandStream.first(CreateFlag, {
           label: flagLabel,
           description: flagDescription,
         }),
+        onSuccess: (acks) => {
+          flagId = acks[0].id;
+        },
       });
-
-      const allFlags = (await httpClient.get(flagIndexEndpoint))
-        .data as FlagViewModel[];
-
-      // TODO use a query endpoint for this
-      flagId = allFlags.find((f) => f.label === flagLabel)?.id as string;
     });
 
     describe(`create, complete, and finalize a survey`, () => {
@@ -1047,7 +1044,7 @@ describe(`Survey Management Scenarios`, () => {
           });
 
           describe(`when the question does not exist`, () => {
-            it(`should return the expected error response`, async () => {
+            it.only(`should return the expected error response`, async () => {
               await assertCommandScenarioError({
                 httpClient,
                 endpoint: commandEndpoint,

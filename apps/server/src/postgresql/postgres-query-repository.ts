@@ -140,7 +140,6 @@ export class PostgresQueryRepository<
     });
   }
 
-  // can we make this private so it is not visible in ordinary dev?
   private async clear() {
     const query = `
     TRUNCATE TABLE ${this.tableName};
