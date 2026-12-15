@@ -17,4 +17,5 @@ export * from './documentation';
 export * from './exceptions';
 export * from './interceptors';
 export * from './modules';
+export * from './notifications';
 export * from './testing';

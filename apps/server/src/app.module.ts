@@ -16,6 +16,7 @@ import {
   MiddlewareConsumer,
   Module,
   NestModule,
+  NotificationModule,
 } from './libs/framework';
 import { PostgresModule } from './postgresql/postgres.module';
 
@@ -31,6 +32,7 @@ console.log(`Loading NestJS configuration for environment: ${nodeEnv}`);
       // TODO Support a different env per environment. Use a different NODE_ENV for Docker runs vs. local npm runs.
       envFilePath: [`.env.${nodeEnv}`, `../../.env.${nodeEnv}`],
     }),
+    NotificationModule,
     PostgresModule.forRootAsync(),
     KafkaModule,
     AuthModule.forRootAsync({

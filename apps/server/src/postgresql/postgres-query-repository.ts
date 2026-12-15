@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { NotificationService, ReplaceOperation } from 'src/libs/framework';
 import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
 import { clonePlainObject } from '../libs/data-types';
 import {
@@ -39,6 +40,7 @@ export class PostgresQueryRepository<
   constructor(
     private readonly ViewModelCtor: Ctor<TView>,
     private readonly pool: Pool,
+    private readonly updateNotificationService: NotificationService,
   ) {
     // TODO camel case to snake case? Right now WidgetRatingViewModel -> widgetrating__views
     this.tableName = buildTableNameFromViewModelCtor(ViewModelCtor);
@@ -126,6 +128,16 @@ export class PostgresQueryRepository<
     `;
 
     await this.pool.query(query, [path, JSON.stringify(newValue), id]);
+
+    const jsonPatch: ReplaceOperation = {
+      op: 'replace',
+      path: `/${path.join('/')}`,
+      value: newValue,
+    };
+
+    this.updateNotificationService.publish(`${this.tableName}/${id}`, {
+      updates: [jsonPatch],
+    });
   }
 
   // can we make this private so it is not visible in ordinary dev?
