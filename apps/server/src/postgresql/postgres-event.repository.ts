@@ -106,12 +106,20 @@ export interface PostgresEventDocument {
 }
 
 export const mapPostgresEventRowToEventDto = (
-  row: PostgresEventDocument,
+  originalRow: PostgresEventDocument,
 ): EventDto => {
+  // avoid side-effects on the original row
+  const row = JSON.parse(JSON.stringify(originalRow)) as PostgresEventDocument;
+
   const streamId = row.stream_id;
   const type = row.event_type;
 
-  Object.assign(row, { streamId, type });
+  /**
+   * TODO Should we just stick all extra props on `metadata`?
+   */
+  const revision = row.revision;
+
+  Object.assign(row, { streamId, type, revision });
 
   // @ts-expect-error We modify this in-place to avoid cloning unnecessarily.
   delete row.stream_id;
@@ -215,11 +223,6 @@ export class PostgresEventRepository implements IEventRepository {
         };
       }),
     );
-
-    console.log({
-      jsonPayloadddddddddddddddddddddddddddddddddddddddddddddddddddddddddd:
-        jsonPayload,
-    });
 
     const result = await client
       .query(query, [jsonPayload])

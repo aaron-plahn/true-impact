@@ -27,7 +27,11 @@ export class EventFactory {
       ]);
     }
 
-    return factoryFunction(eventDocument) as T;
+    const buildResult = factoryFunction(eventDocument) as T;
+
+    Object.assign(buildResult, { revision: eventDocument.revision });
+
+    return buildResult;
   }
 
   register(

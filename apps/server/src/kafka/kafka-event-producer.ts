@@ -22,10 +22,11 @@ export class KafkaEventProducer implements OnModuleInit, OnModuleDestroy {
     await this.producer.disconnect();
   }
 
-  async publishBatch(topic: string, events: DomainEvent[]): Promise<void> {
+  async publishBatch(
+    topic: string,
+    events: (DomainEvent & { revision: number })[],
+  ): Promise<void> {
     if (events.length === 0) {
-      console.log(`AH NO EVENTS!`);
-
       return;
     }
 
@@ -36,8 +37,6 @@ export class KafkaEventProducer implements OnModuleInit, OnModuleDestroy {
       messages: events.map((event) => {
         const key = `${event.payload.aggregateCompositeIdentifier.type}/${event.payload.aggregateCompositeIdentifier.id}`;
 
-        const revision = '1';
-
         return {
           key,
           // TODO be careful not to use maps \ sets on event payloads or they will be dropped
@@ -45,7 +44,7 @@ export class KafkaEventProducer implements OnModuleInit, OnModuleDestroy {
           headers: {
             'event-type': event.type,
             // expose the revision number \ metadata here!
-            'aggregate-version': revision,
+            'aggregate-version': event.revision.toString(),
           },
         };
       }),

@@ -160,9 +160,8 @@ export class PostgresModule implements OnModuleDestroy {
         await client.query(createTableQuery);
 
         // this partial index optimizes our outbox CDC queries
-        // TODO is the `idx_{...}` name just a convention? If so, make this more readable.
         const createEventPublicationIndexQuery = `
-        CREATE INDEX IF NOT EXISTS idx_unpublished_events
+        CREATE INDEX IF NOT EXISTS events_unpublished_idex
         ON events (stream_id, revision)
         WHERE is_published = FALSE;
         `;

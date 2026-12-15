@@ -3,6 +3,8 @@ export interface EventDto {
   streamId: string;
   payload: Record<string, unknown>;
   meta: Record<string, unknown>;
+  // TODO put this on the meta?
+  revision: number;
 }
 
 export interface EventPayload {

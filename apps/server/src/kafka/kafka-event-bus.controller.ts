@@ -31,16 +31,7 @@ export class EventDispatchController implements OnModuleInit {
   @EventPattern([FLAG_AGGREGATE_TYPE])
   async handle(event: DomainEvent): Promise<void> {
     for (const [doesMatch, handler] of this.subscriptions) {
-      console.log({
-        foundEventttttttttttttttttttTTTTT: JSON.stringify(event),
-      });
-
       if (doesMatch(event)) {
-        console.log({
-          handlingEventTTTTTTTTTTTTTTTTTTTT: JSON.stringify(event),
-          with: handler,
-        });
-
         await handler.handle(event);
       }
       // unhandled event types queue for diagnostics?

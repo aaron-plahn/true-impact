@@ -104,10 +104,8 @@ export class KafkaOutboxPollerService
           ),
         );
 
-        const streamIds = rows.map(
-          // TODO is PostgreSQL converting to camel case automatically via pg?
-          (r) => (r as unknown as { streamId: string }).streamId,
-        );
+        const streamIds = rows.map((r) => r.stream_id);
+
         const revisions = rows.map((r) => r.revision);
 
         await client.query(
@@ -137,7 +135,6 @@ export class KafkaOutboxPollerService
     } finally {
       client.release(hasError);
 
-      // TODO remove magic numbers here
       const nextDelay =
         numberOfEventsProcessed === EVENT_CAPTURE_BATCH_SIZE
           ? 0
