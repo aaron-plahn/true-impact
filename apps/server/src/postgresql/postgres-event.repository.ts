@@ -216,7 +216,16 @@ export class PostgresEventRepository implements IEventRepository {
     }
 
     const jsonPayload = JSON.stringify(
-      events.map(({ type, payload, meta: metadata }, index) => {
+      events.map(({ type, payload, meta: metadata = {} }, index) => {
+        const now = Date.now();
+
+        /**
+         * In the future, we may support back-dating \ multi-timeline. For now, there is no difference between the following 2 dates.
+         */
+        metadata.dateEffective = now;
+
+        metadata.dateCreated = now;
+
         /**
          * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
          */

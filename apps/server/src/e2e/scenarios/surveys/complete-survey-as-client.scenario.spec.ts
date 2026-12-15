@@ -371,6 +371,7 @@ describe(`Survey Completion Scenarios`, () => {
 
             await assertCommandScenarioSuccess({
               httpClient: anonymousParticipantHttpClient,
+              msToWiatForViewSync: 300,
               endpoint: surveyCompletionCommandsEndpoint,
               stream: TestCommandStream.first(BeginSurvey, {
                 accessCode,
