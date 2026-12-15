@@ -2,14 +2,14 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 import { Kafka } from 'kafkajs';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
-import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
+import { KAFKA_CLIENT_INJECTION_TOKEN } from './constants';
 
 @Injectable()
 export class KafkaAdminService implements OnModuleInit {
   constructor(
-    @Inject(KAFKA_SERVICE_INJECTION_TOKEN)
+    @Inject(KAFKA_CLIENT_INJECTION_TOKEN)
     // TODO should we program to a minimal interface here?
-    private readonly clientKafka: ClientKafka,
+    readonly clientKafka: ClientKafka,
   ) {}
 
   /**

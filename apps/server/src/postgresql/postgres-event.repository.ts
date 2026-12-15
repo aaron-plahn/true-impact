@@ -13,7 +13,91 @@ import { Inject } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PG_POOL_INJECTION_TOKEN } from './postgres.module';
 
-export interface EventDocument {
+/**
+ * // postgres-event.repository.ts
+@Injectable()
+export class PostgresEventRepository {
+  constructor(private readonly pgPool: Pool) {} // or your existing DB client/DataSource
+
+  async processUnpublishedBatch(
+    batchSize: number,
+    onBatchLocked: (events: DomainEvent[]) => Promise<void>,
+  ): Promise<number> {
+    const client = await this.pgPool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const { rows } = await client.query(
+        `
+        WITH next_events AS (
+          SELECT DISTINCT ON (aggregate_id) global_id
+          FROM events
+          WHERE published = FALSE
+          ORDER BY aggregate_id, aggregate_version ASC
+          LIMIT $1
+        )
+        SELECT e.*
+        FROM events e
+        JOIN next_events ne ON e.global_id = ne.global_id
+        FOR UPDATE OF e SKIP LOCKED;
+        `,
+        [batchSize],
+      );
+
+      if (rows.length === 0) {
+        await client.query('COMMIT');
+        return 0;
+      }
+
+      // Reuse your repository's existing row-to-domain mapper
+      const events = rows.map((row) => this.mapRowToDomainEvent(row));
+
+      // Execute the Kafka publish while the DB transaction & locks are still open
+      await onBatchLocked(events);
+
+      // Mark as published using the same transaction client
+      const ids = events.map((e) => e.globalId);
+      await client.query(
+        `UPDATE events SET published = TRUE WHERE global_id = ANY($1::bigint[])`,
+        [ids],
+      );
+
+      await client.query('COMMIT');
+      return events.length;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  // ... your existing appendEvents(), getEventsForAggregate(), mapRowToDomainEvent(), etc.
+}
+
+ */
+
+// new OutboxPollerService
+// private async pollAndPublish(): Promise<void> {
+//   let processedCount = 0;
+
+//   try {
+//     processedCount = await this.eventRepository.processUnpublishedBatch(
+//       500,
+//       async (events) => {
+//         await this.kafkaProducer.publishBatch('domain-events', events);
+//       },
+//     );
+//   } catch (error) {
+//     this.logger.error('Failed to poll and publish events', error);
+//   } finally {
+//     const nextDelay = processedCount > 0 ? 0 : 250;
+//     this.scheduleNextPoll(nextDelay);
+//   }
+// }
+
+export interface PostgresEventDocument {
   event_type: string;
   stream_id: string;
   payload: Record<string, unknown>;
@@ -21,7 +105,9 @@ export interface EventDocument {
   revision: number;
 }
 
-const thinMap = (row: EventDocument): EventDto => {
+export const mapPostgresEventRowToEventDto = (
+  row: PostgresEventDocument,
+): EventDto => {
   const streamId = row.stream_id;
   const type = row.event_type;
 
@@ -95,12 +181,12 @@ export class PostgresEventRepository implements IEventRepository {
     const query = `
         INSERT INTO events (stream_id, event_type, payload, metadata, revision)
         SELECT 
-          unpacked.streamId,
+          unpacked.stream_id,
           unpacked.type,
           unpacked.payload,
           unpacked.metadata,
           unpacked.revision
-        FROM jsonb_to_recordset($1::jsonb) AS unpacked(streamId text, type text, payload jsonb, metadata jsonb, revision int )
+        FROM jsonb_to_recordset($1::jsonb) AS unpacked(stream_id text, type text, payload jsonb, metadata jsonb, revision int )
         ON CONFLICT (stream_id, revision) DO NOTHING
         RETURNING *;
     `;
@@ -116,14 +202,24 @@ export class PostgresEventRepository implements IEventRepository {
     }
 
     const jsonPayload = JSON.stringify(
-      events.map(({ type, payload, metadata }, index) => ({
-        streamId,
-        type,
-        payload,
-        metadata,
-        revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
-      })),
+      events.map(({ type, payload, metadata }, index) => {
+        /**
+         * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
+         */
+        return {
+          stream_id: streamId,
+          type,
+          payload,
+          metadata,
+          revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
+        };
+      }),
     );
+
+    console.log({
+      jsonPayloadddddddddddddddddddddddddddddddddddddddddddddddddddddddddd:
+        jsonPayload,
+    });
 
     const result = await client
       .query(query, [jsonPayload])
@@ -183,7 +279,7 @@ export class PostgresEventRepository implements IEventRepository {
       : [];
 
     const rawResult = await this.pool
-      .query<EventDocument>(selectAllEvents, bindVars)
+      .query<PostgresEventDocument>(selectAllEvents, bindVars)
       .catch((e) => {
         // TODO return errors
         throw e;
@@ -194,7 +290,9 @@ export class PostgresEventRepository implements IEventRepository {
      * per event type introduced in said module.
      */
     const eventInstances = rawResult.rows.map((row) => {
-      const plainEvent = this.eventFactory.build(thinMap(row));
+      const plainEvent = this.eventFactory.build(
+        mapPostgresEventRowToEventDto(row),
+      );
 
       const { metadata } = row;
 

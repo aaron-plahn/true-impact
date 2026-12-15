@@ -135,23 +135,39 @@ export class PostgresModule implements OnModuleDestroy {
           throw e;
         });
 
+        // Can we put this initialization logic in the repository on an `onModuleInit`?
+
         /**
          * Ideally, we would declare `stream_id` as `NOT NULL` when creating the `events` table in Postgres.
          * For some yet undiagnosed reason, doing so causes the CI to hang when awaiting the server health check,
          * presumably due to the Postgres container hanging, even though there is no problem locally.
+         *
+         * `is_published` is used to back our transactional outbox implementation for change-data capture.
+         * This may not be necessary if we move to infrastructure level CDC (e.g., Debezium) that leverages PostgreSQL's Write Ahead Log and Replication Slots.
          */
         const createTableQuery = `
       CREATE TABLE IF NOT EXISTS events (
-        stream_id TEXT,
+        stream_id TEXT NOT NULL,
         revision INT NOT NULL,
         event_type VARCHAR(64) NOT NULL,
         payload JSONB DEFAULT '{}'::jsonb,
         metadata JSONB DEFAULT '{}'::jsonb,
+        is_published BOOLEAN NOT NULL DEFAULT FALSE,
         CONSTRAINT uq_stream_version UNIQUE (stream_id, revision)
         );
       `;
 
         await client.query(createTableQuery);
+
+        // this partial index optimizes our outbox CDC queries
+        // TODO is the `idx_{...}` name just a convention? If so, make this more readable.
+        const createEventPublicationIndexQuery = `
+        CREATE INDEX IF NOT EXISTS idx_unpublished_events
+        ON events (stream_id, revision)
+        WHERE is_published = FALSE;
+        `;
+
+        await client.query(createEventPublicationIndexQuery);
 
         await client.end();
 

@@ -1,6 +1,5 @@
 import { ClientKafka } from '@nestjs/microservices';
-import { lastValueFrom } from 'rxjs';
-import { KAFKA_SERVICE_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
+import { KAFKA_CLIENT_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
 import { PostgresModule } from 'src/postgresql/postgres.module';
 import { AuthModule } from '../../auth/auth.module';
@@ -83,7 +82,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
     },
     {
       provide: CommandHandlerService,
-      useFactory: (moduleRef: ModuleRef, kafkaClient: ClientKafka) => {
+      useFactory: (moduleRef: ModuleRef, _kafkaClient: ClientKafka) => {
         const commandHandlerService = new CommandHandlerService(
           {
             resolve(injectionToken) {
@@ -96,16 +95,21 @@ import { FlagQueryService, FlagViewModel } from './queries';
            */
           {
             publishEvent: (e: DomainEvent) => {
+              console.log({
+                oldPublisherrrRemoveMEEEEEEEEEEEEE: JSON.stringify(e),
+              });
+
+              return Promise.resolve();
               // We promisify the Observable because we find promises easier to reason about and especially to debug
-              return lastValueFrom(
-                kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {
-                  key: e.payload.aggregateCompositeIdentifier.id,
-                  value: e,
-                  headers: {
-                    'event-type': e.type,
-                  },
-                }),
-              );
+              // return lastValueFrom(
+              //   kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {
+              //     key: e.payload.aggregateCompositeIdentifier.id,
+              //     value: e,
+              //     headers: {
+              //       'event-type': e.type,
+              //     },
+              //   }),
+              // );
             },
           },
         );
@@ -123,7 +127,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
         return commandHandlerService;
       },
       // TODO no magic string for kafka service
-      inject: [ModuleRef, KAFKA_SERVICE_INJECTION_TOKEN],
+      inject: [ModuleRef, KAFKA_CLIENT_INJECTION_TOKEN],
     },
   ],
   exports: [FLAG_VALIDATION_SERVICE_INJECTION_TOKEN, FlagQueryService],
