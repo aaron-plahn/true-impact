@@ -34,7 +34,7 @@ export type WithEventMetadata<
   T extends DomainEvent,
   U = Record<string, unknown>,
 > = T & {
-  metadata: U;
+  meta: U;
   revision: number;
   streamId: string;
 };

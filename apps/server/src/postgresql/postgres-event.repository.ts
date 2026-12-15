@@ -101,6 +101,8 @@ export interface PostgresEventDocument {
   event_type: string;
   stream_id: string;
   payload: Record<string, unknown>;
+  // TODO How do we deal with migrating MetaData
+  // TODO Correlation and causation IDs
   metadata: Record<string, unknown>;
   revision: number;
 }
@@ -109,17 +111,21 @@ export const mapPostgresEventRowToEventDto = (
   originalRow: PostgresEventDocument,
 ): EventDto => {
   // avoid side-effects on the original row
-  const row = JSON.parse(JSON.stringify(originalRow)) as PostgresEventDocument;
+  const row = JSON.parse(JSON.stringify(originalRow)) as EventDto;
 
-  const streamId = row.stream_id;
-  const type = row.event_type;
+  const streamId = originalRow.stream_id;
+  const type = originalRow.event_type;
 
   /**
    * TODO Should we just stick all extra props on `metadata`?
    */
   const revision = row.revision;
 
-  Object.assign(row, { streamId, type, revision });
+  row.meta = { streamId };
+
+  row.type = type;
+
+  row.revision = revision;
 
   // @ts-expect-error We modify this in-place to avoid cloning unnecessarily.
   delete row.stream_id;
@@ -127,7 +133,7 @@ export const mapPostgresEventRowToEventDto = (
   // @ts-expect-error We modify this in-place to avoid cloning unnecessarily.
   delete row.event_type;
 
-  return row as unknown as EventDto;
+  return row;
 };
 
 export class PostgresEventRepository implements IEventRepository {
@@ -210,7 +216,7 @@ export class PostgresEventRepository implements IEventRepository {
     }
 
     const jsonPayload = JSON.stringify(
-      events.map(({ type, payload, metadata }, index) => {
+      events.map(({ type, payload, meta: metadata }, index) => {
         /**
          * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
          */
@@ -300,7 +306,7 @@ export class PostgresEventRepository implements IEventRepository {
       const { metadata } = row;
 
       const eventWithMetadata = Object.assign(plainEvent, {
-        metadata,
+        meta: metadata,
         revision: row.revision,
         streamId: row.stream_id,
       });

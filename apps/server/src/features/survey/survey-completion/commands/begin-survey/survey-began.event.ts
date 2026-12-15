@@ -47,7 +47,7 @@ export class SurveyBeganPayload {
       },
     },
     // TODO buildTestInstance(EventMetadata)
-    metadata: {},
+    meta: {},
   },
 })
 export class SurveyBegan {
@@ -58,7 +58,7 @@ export class SurveyBegan {
   readonly payload: SurveyBeganPayload;
 
   // TODO shared `EventMetadata` class
-  readonly metadata: Record<string, unknown>;
+  readonly meta: Record<string, unknown>;
 
   /**
    * This is a creation event. The new aggregate root will have revision:0 until this
@@ -68,14 +68,15 @@ export class SurveyBegan {
 
   constructor(event: {
     payload: SurveyBeganPayload;
-    metadata: Record<string, unknown>;
+    meta: Record<string, unknown>;
   }) {
-    const { payload, metadata } = event;
+    const { payload, meta } = event;
 
     this.payload = plainToInstance(SurveyBeganPayload, payload);
 
+    // can we do this now?
     // We should apply metadata at a higher level.
-    this.metadata = metadata;
+    this.meta = meta;
   }
 
   // TODO is this really what we want here?

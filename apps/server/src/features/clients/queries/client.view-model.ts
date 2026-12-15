@@ -406,8 +406,8 @@ export class ClientViewModel {
     return new ClientViewModel({
       id,
       createdAt: (
-        eventHistory[0] as unknown as { metadata: { dateEffective: number } }
-      ).metadata.dateEffective,
+        eventHistory[0] as unknown as { meta: { dateEffective: number } }
+      ).meta.dateEffective,
       revision: revision.toString(),
       /**
        * In the long run, we probably want a `DateView` object.

@@ -488,7 +488,7 @@ export class SurveyResponseRecord extends EventSourcedAggregateRoot {
 
     this.apply(
       new SurveySubmitted({
-        metadata: {
+        meta: {
           // TODO move this responsibility
           dateEffective: Date.now(),
         },
