@@ -4,6 +4,7 @@ import {
   OnApplicationBootstrap,
   OnModuleDestroy,
 } from '@nestjs/common';
+import { CLIENT_AGGREGATE_TYPE } from 'src/features/clients/client.composite-identifier';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
 import { USER_AGGREGATE_TYPE } from 'src/features/users/constants';
 import {
@@ -37,6 +38,8 @@ export class KafkaOutboxPollerService
   ) {}
 
   onApplicationBootstrap() {
+    console.log('Starting to Poll the Event Store!!!!!!!!!!!!');
+
     this.isRunning = true;
 
     this.scheduleNextPoll(0);
@@ -83,9 +86,11 @@ export class KafkaOutboxPollerService
              * register their topics on bootstrap.
              */
             if (
-              ![FLAG_AGGREGATE_TYPE, USER_AGGREGATE_TYPE].includes(
-                aggregateType,
-              )
+              ![
+                FLAG_AGGREGATE_TYPE,
+                USER_AGGREGATE_TYPE,
+                CLIENT_AGGREGATE_TYPE,
+              ].includes(aggregateType)
             ) {
               console.log(
                 `Ignoring unsupported aggregate type :${aggregateType} for event [${event.type}]`,

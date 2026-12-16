@@ -92,6 +92,11 @@ export class PostgresQueryRepository<
 
     const dto = clonePlainObject(view, {} as DeepOverrides<TView>);
 
+    // TODO why are sets being dropped when serializing?
+    console.log({ dto });
+
+    console.log({ view });
+
     delete dto['id'];
 
     await this.pool.query(query, [view.id, dto]).catch((e) => {
@@ -104,6 +109,26 @@ export class PostgresQueryRepository<
 
   upsert(_delta: DeepPartial<TView> & UniquelyIdentifiable): Promise<void> {
     throw new Error('Method not implemented.');
+  }
+
+  async append<V>(
+    { id }: UniquelyIdentifiable,
+    { path, valuesToAppend }: { path: string[]; valuesToAppend: V[] },
+  ): Promise<void> {
+    const query = `
+      UPDATE ${this.tableName}
+      SET data = jsonb_set(
+        COALESCE(data, '{}'::jsonb),
+        $1::text[],
+        COALESCE(data #> $1::text[], '[]'::jsonb) || $2::jsonb,
+        true
+      )
+      WHERE id = $3;
+    `;
+
+    await this.pool.query(query, [path, JSON.stringify(valuesToAppend), id]);
+
+    // TODO publish to client updates channel
   }
 
   delete(_identifiablePartial: UniquelyIdentifiable): Promise<void> {

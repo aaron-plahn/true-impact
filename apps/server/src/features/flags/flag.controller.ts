@@ -86,7 +86,11 @@ export class FlagController implements OnModuleInit {
   ): Promise<FlagViewModelClientDto | TrueImpactError | null> {
     const result = await this.flagQueryService.fetchById(id);
 
-    return result;
+    if (!result || result instanceof Error) {
+      return result;
+    }
+
+    return result.toClientDto();
   }
 
   @UseGuards(AdminRbacAuthGuard)
@@ -118,7 +122,11 @@ export class FlagController implements OnModuleInit {
   async fetchMany(): Promise<FlagViewModelClientDto[] | TrueImpactError> {
     const result = await this.flagQueryService.fetchMany();
 
-    return result;
+    if (result instanceof Error) {
+      return result;
+    }
+
+    return result.map((v) => v.toClientDto());
   }
 
   @TestSetupEndpoint()

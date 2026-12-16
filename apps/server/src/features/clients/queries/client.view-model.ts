@@ -1,10 +1,14 @@
+import { WithEventMetadata } from 'src/libs/cqrs-es';
 import {
   buildCommandForm,
   TISduiCommand,
 } from 'src/libs/server-driven-ui/commands';
 import { FullName, FullNameDto } from '../../../common/full-name';
 import { CommunityViewModelClientDto } from '../../../features/communities/queries';
-import { FlagViewModelClientDto } from '../../../features/flags/queries';
+import {
+  FlagViewModel,
+  FlagViewModelClientDto,
+} from '../../../features/flags/queries';
 import { SurveyResponseRecordViewModelClientDto } from '../../../features/survey/survey-completion/queries/survey-response-record.view-model';
 import type { YesNoOrUnknown } from '../../../libs/data-types';
 import {
@@ -16,9 +20,8 @@ import {
   TrueImpactDataExample,
 } from '../../../libs/data-types';
 import { LookupTable } from '../../../libs/data-types/schema-management/decorators/lookup-table.decorator';
-import { Client } from '../client.aggregate-root';
 import { CLIENT_AGGREGATE_TYPE } from '../client.composite-identifier';
-import { AddCommunityAffiliationForClient } from '../commands';
+import { AddCommunityAffiliationForClient, ClientCreated } from '../commands';
 
 export class ClientIndexListRowViewDto {
   // do we want to mark this field as "hidden"?
@@ -223,7 +226,7 @@ export class ClientViewModel {
 
   community?: CommunityViewModelClientDto;
 
-  flags: Map<string, FlagViewModelClientDto>;
+  flagIds: Set<string>;
 
   // these are sorted by completion date (most recent first)
   surveyResponses: SurveyResponseRecordViewModelClientDto[];
@@ -248,7 +251,7 @@ export class ClientViewModel {
     fullName: FullName;
     isIndigenous: YesNoOrUnknown;
     community?: CommunityViewModelClientDto;
-    flags: Map<string, FlagViewModelClientDto>;
+    flags: Set<string>;
     surveyResponses: SurveyResponseRecordViewModelClientDto[];
   }) {
     this.id = id;
@@ -263,14 +266,32 @@ export class ClientViewModel {
 
     this.community = community;
 
-    this.flags = flags;
+    this.flagIds = flags;
 
     this.surveyResponses = surveyResponses;
 
     this.dateOfBirth = dateOfBirth;
   }
 
-  toClientDto(): ClientViewModelClientDto {
+  toClientDto(context: {
+    /**
+     * We provide these via a join because flags are "wide fan out" within our system. Many
+     * clients will use the same flag so we choose read load over write load \ locking issues
+     * with an eager denormalization approach.
+     */
+    flagsById: Map<string, FlagViewModel>;
+  }): ClientViewModelClientDto {
+    const flagsById = new Map<string, FlagViewModelClientDto>();
+
+    this.flagIds.forEach((flagId) => {
+      // Note that additional context can be inject here necessarily
+      const flagDto = context.flagsById.get(flagId)?.toClientDto();
+
+      if (flagDto) {
+        flagsById.set(flagId, flagDto);
+      }
+    });
+
     const isAddCommunityAvailable =
       !this.community && this.isIndigenous !== 'No';
 
@@ -325,7 +346,7 @@ export class ClientViewModel {
       //     },
       //   ],
       // },
-      flagsById: deepConvertMapToObject(this.flags),
+      flagsById: deepConvertMapToObject(flagsById),
       surveyResponses: this.surveyResponses,
     };
 
@@ -357,67 +378,30 @@ export class ClientViewModel {
     };
   }
 
-  static fromDomainModel(
-    client: Client,
-    context: {
-      communities: Map<string, CommunityViewModelClientDto>;
-      flags: Map<string, FlagViewModelClientDto>;
-      surveyResponsesByClientId: Map<
-        string,
-        SurveyResponseRecordViewModelClientDto[]
-      >;
-    },
-  ) {
+  static fromClientCreated(creationEvent: WithEventMetadata<ClientCreated>) {
     const {
-      id,
+      payload: {
+        aggregateCompositeIdentifier: { id },
+        fullName,
+        isIndigenous,
+        // TODO we might want to emit 2 events from the creation command in case the community is added for the client
+        // communityId,
+        dateOfBirth,
+      },
       revision,
-      fullName,
-      isIndigenous,
-      communityId,
-      dateOfBirth,
-      flagIds,
-      eventHistory,
-    } = client;
-
-    let community: CommunityViewModelClientDto | undefined;
-
-    if (communityId && context.communities.has(communityId)) {
-      community = context.communities.get(communityId);
-    }
-
-    const flagsById = new Map<string, FlagViewModelClientDto>();
-
-    flagIds.forEach((flagId) => {
-      if (context.flags.has(flagId)) {
-        flagsById.set(
-          flagId,
-          context.flags.get(flagId) as FlagViewModelClientDto,
-        );
-      }
-    });
-
-    const surveyResponses = (
-      context.surveyResponsesByClientId.get(id) || []
-    ).sort(
-      (responseA, responseB) =>
-        (responseA.submissionTime || 0) - (responseB.submissionTime || 0),
-    );
+      meta: { dateEffective },
+    } = creationEvent;
 
     return new ClientViewModel({
       id,
-      createdAt: (
-        eventHistory[0] as unknown as { meta: { dateEffective: number } }
-      ).meta.dateEffective,
+      createdAt: dateEffective,
       revision: revision.toString(),
-      /**
-       * In the long run, we probably want a `DateView` object.
-       */
-      dateOfBirth: dateOfBirth.toDateString(),
       fullName: FullName.fromDto(fullName),
-      isIndigenous,
-      community,
-      flags: flagsById,
-      surveyResponses,
+      isIndigenous: isIndigenous || 'Unknown',
+      // New IDs will be added here on events.
+      flags: new Set(),
+      dateOfBirth,
+      surveyResponses: [],
     });
   }
 }

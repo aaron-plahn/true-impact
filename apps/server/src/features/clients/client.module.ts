@@ -5,6 +5,7 @@ import {
   EVENT_REPOSITORY_INJECTION_TOKEN,
   EventSourcedCommandRepository,
   IEventRepository,
+  WithEventMetadata,
 } from '../../libs/cqrs-es';
 import { Module, ModuleRef } from '../../libs/framework';
 import { EventFactory } from '../../postgresql/event-factory';
@@ -24,10 +25,14 @@ import {
   FlagClientCommandHandler,
 } from './commands';
 
+import { PostgresModule } from 'src/postgresql/postgres.module';
 import { FlagModule } from '../flags/flag.module';
 import { Client } from './client.aggregate-root';
 import { CLIENT_AGGREGATE_TYPE } from './client.composite-identifier';
+import { ClientCreatedEventConsumer } from './commands/create-client/client-created.event-consumer';
+import { ClientFlaggedEventConsumer } from './commands/flag-client/client-flagged.event-consumer';
 import { CLIENT_COMMAND_REPOSITORY_INJECTION_TOKEN } from './constants';
+import { ClientViewModel } from './queries';
 import { ClientValidationService } from './services';
 import { ClientQueryService } from './services/client-query.service';
 
@@ -37,13 +42,18 @@ import { ClientQueryService } from './services/client-query.service';
     CommunityModule,
     UserModule,
     forwardRef(() => SurveyModule),
+    PostgresModule.forFeatureQueries([ClientViewModel]),
   ],
   providers: [
     ClientQueryService,
-    // Commands
+    // Command Handlers
     CreateClientCommandHandler,
     FlagClientCommandHandler,
     AddCommunityAffiliationForClientCommandHandler,
+    // Event Consumers
+    ClientCreatedEventConsumer,
+    ClientFlaggedEventConsumer,
+    CommunityAffiliationAddedForClient,
     {
       provide: CLIENT_COMMAND_REPOSITORY_INJECTION_TOKEN,
       useFactory: (
@@ -52,7 +62,7 @@ import { ClientQueryService } from './services/client-query.service';
       ) => {
         eventFactory.register('CLIENT_CREATED', (doc) => {
           return ClientCreated.fromPersistenceDto(
-            doc as unknown as ClientCreated,
+            doc as unknown as WithEventMetadata<ClientCreated>,
           );
         });
 

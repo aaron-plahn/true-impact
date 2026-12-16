@@ -1,4 +1,5 @@
 import { plainToInstance } from 'class-transformer';
+import { WithEventMetadata } from 'src/libs/cqrs-es';
 import { FullName, FullNameDto } from '../../../../common/full-name';
 import {
   EnumeratedType,
@@ -77,9 +78,17 @@ export class ClientCreated {
    */
   public static fromPersistenceDto({
     payload,
+    meta,
   }: {
     payload: ClientCreatedPayload;
+    meta: { dateEffective: number; dateCreated: number };
   }) {
-    return new ClientCreated({ payload });
+    const instance = new ClientCreated({
+      payload,
+    }) as WithEventMetadata<ClientCreated>;
+
+    instance.meta = meta;
+
+    return instance;
   }
 }
