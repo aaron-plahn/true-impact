@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Pool } from 'pg';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
+import { USER_AGGREGATE_TYPE } from 'src/features/users/constants';
 import {
   DomainEvent,
   EVENT_REPOSITORY_INJECTION_TOKEN,
@@ -83,7 +84,15 @@ export class KafkaOutboxPollerService
               },
             } = event;
 
-            if (aggregateType !== FLAG_AGGREGATE_TYPE) {
+            /**
+             * TODO remove this once all aggregate types are supported and have an extensible way to
+             * register their topics on bootstrap.
+             */
+            if (
+              ![FLAG_AGGREGATE_TYPE, USER_AGGREGATE_TYPE].includes(
+                aggregateType,
+              )
+            ) {
               console.log(
                 `Ignoring unsupported aggregate type :${aggregateType} for event [${event.type}]`,
               );
