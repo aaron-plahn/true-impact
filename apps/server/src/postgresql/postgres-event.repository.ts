@@ -14,7 +14,7 @@ import { Inject } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PG_POOL_INJECTION_TOKEN } from './postgres.module';
 
-export interface PostgresEventDocument {
+interface PostgresEventDocument {
   event_type: string;
   stream_id: string;
   payload: Record<string, unknown>;
@@ -24,7 +24,7 @@ export interface PostgresEventDocument {
   revision: number;
 }
 
-export const mapPostgresEventRowToEventDto = (
+const mapPostgresEventRowToEventDto = (
   originalRow: PostgresEventDocument,
 ): EventDto => {
   // avoid side-effects on the original row
@@ -263,8 +263,6 @@ export class PostgresEventRepository implements IEventRepository {
 
       await client.query('BEGIN');
 
-      console.log('BEGAN TRANSACTION-----------------');
-
       const { rows } = await client.query<PostgresEventDocument>(
         `
         WITH next_events AS (
@@ -284,25 +282,16 @@ export class PostgresEventRepository implements IEventRepository {
 
       numberOfEventsProcessed = rows.length;
 
-      console.log({ foundResults: numberOfEventsProcessed });
-
       if (numberOfEventsProcessed > 0) {
         const events = rows.map((row) =>
           this.eventFactory.build(mapPostgresEventRowToEventDto(row)),
         );
 
         if (typeof onBatchLocked === 'function') {
-          console.log('CALLBACK-----------------------');
           await onBatchLocked(events);
         }
 
-        console.log({
-          attemptingToCommitTransaction:
-            'HERRRRRRRRRRRRRRRRRRRRRRRRRRRREEEEEEEEEEEEEEEEEEEEEEEe',
-        });
         await client.query('COMMIT');
-
-        console.log('RELEASING CLIENTTTTTTTTTTTTTTTtt---------------');
       }
 
       streamIds.push(...rows.map((r) => r.stream_id));

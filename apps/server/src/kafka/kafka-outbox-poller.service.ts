@@ -68,8 +68,6 @@ export class KafkaOutboxPollerService
     let numberOfEventsProcessed = 0;
 
     try {
-      console.log('KAFKA OUTBOX: ATTEMPT PUBLICATION');
-
       const publicationResult = await this.eventRepository.publish(
         EVENT_CAPTURE_BATCH_SIZE,
         async (events) => {
@@ -82,14 +80,7 @@ export class KafkaOutboxPollerService
       );
 
       numberOfEventsProcessed = publicationResult.numberOfEventsProcessed;
-
-      console.log({
-        kafkaOutBoxEventsProcessed: numberOfEventsProcessed,
-      });
     } catch (error) {
-      console.log({
-        kafkaOutboxError: JSON.stringify(error),
-      });
       this.logger.log(
         `Failed to set batch of events as published in PostgreSQL polling hook`,
         error,
@@ -101,8 +92,6 @@ export class KafkaOutboxPollerService
         numberOfEventsProcessed === EVENT_CAPTURE_BATCH_SIZE
           ? 0
           : EVENT_CAPTURE_POLLING_INTERVAL_MS; // if we had a full batch, process the next batch, otherwise wait 250 ms
-
-      console.log('KAFKA OUTBOX: SCHEDULE NEXT POLL!!');
 
       this.scheduleNextPoll(nextDelay);
     }
