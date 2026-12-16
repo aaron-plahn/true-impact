@@ -290,8 +290,6 @@ export class PostgresEventRepository implements IEventRepository {
         if (typeof onBatchLocked === 'function') {
           await onBatchLocked(events);
         }
-
-        await client.query('COMMIT');
       }
 
       streamIds.push(...rows.map((r) => r.stream_id));
@@ -317,6 +315,8 @@ export class PostgresEventRepository implements IEventRepository {
             `,
         [streamIds, revisions],
       );
+
+      await client.query('COMMIT');
 
       client.release(hasError);
     }

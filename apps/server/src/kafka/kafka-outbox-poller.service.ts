@@ -71,10 +71,45 @@ export class KafkaOutboxPollerService
       const publicationResult = await this.eventRepository.publish(
         EVENT_CAPTURE_BATCH_SIZE,
         async (events) => {
-          await this.kafkaProducer.publishBatch(
-            FLAG_AGGREGATE_TYPE,
-            // TODO How do we handle the typing of metadata?
-            events as (DomainEvent & { revision: number })[],
+          /**
+           * We group the events by aggregate type as we use this as our topic in the messaging queue.
+           */
+          const eventsByType = new Map<string, DomainEvent[]>();
+
+          for (const event of events) {
+            const {
+              payload: {
+                aggregateCompositeIdentifier: { type: aggregateType },
+              },
+            } = event;
+
+            if (aggregateType !== FLAG_AGGREGATE_TYPE) {
+              console.log(
+                `Ignoring unsupported aggregate type :${aggregateType} for event [${event.type}]`,
+              );
+
+              // TODO remove this
+              continue;
+            }
+
+            if (!eventsByType.has(aggregateType)) {
+              // initialize the list of events for this particular aggregate type (publicaiton topic)
+              eventsByType.set(aggregateType, []);
+            }
+
+            eventsByType.get(aggregateType)?.push(event);
+          }
+
+          await Promise.all(
+            Array.from(eventsByType.entries()).map(
+              ([aggregateType, eventsForGivenAggregateType]) =>
+                this.kafkaProducer.publishBatch(
+                  aggregateType,
+                  eventsForGivenAggregateType as (DomainEvent & {
+                    revision: number;
+                  })[],
+                ),
+            ),
           );
         },
       );

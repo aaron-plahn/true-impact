@@ -1,6 +1,7 @@
 import { DiscoveryService, Reflector } from '@nestjs/core';
 import { EventPattern } from '@nestjs/microservices';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
+import { USER_AGGREGATE_TYPE } from 'src/features/users/constants';
 import { type DomainEvent, EventConsumer } from '../libs/cqrs-es';
 import {
   EVENT_CONSUMER_METADATA_KEY,
@@ -28,7 +29,7 @@ export class EventDispatchController implements OnModuleInit {
   ) {}
 
   // We need to find a way to register feature modules' event topics in a plugin style to avoid coupling this controller to all feature modules
-  @EventPattern([FLAG_AGGREGATE_TYPE])
+  @EventPattern([FLAG_AGGREGATE_TYPE, USER_AGGREGATE_TYPE])
   async handle(event: DomainEvent): Promise<void> {
     for (const [doesMatch, handler] of this.subscriptions) {
       if (doesMatch(event)) {
