@@ -2,6 +2,10 @@
 
 This first release of the True Impact platform introduces a working model for user management, client management, and survey creation and completion.
 
+## 110
+
+In this PR, we introduce a polling mechanism to synchronize our query database state. This simplifies every new feature we add and is more robust than the previous approach. We could eventually move to full Change Data Capture with Debezium \ Kafka Connect if we want sub-millisecond latency between write and query model updates.
+
 ## 109
 
 In this PR, we create a server sent events channel for streaming updates to flags. This ensures that the UX doesn't fall out of sync in a way that doesn't require reloading the entire screen on changed. I.e., it gives us a mechanism of fine-grained reactivity.
