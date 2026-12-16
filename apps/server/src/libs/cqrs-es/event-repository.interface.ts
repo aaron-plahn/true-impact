@@ -53,4 +53,9 @@ export interface IEventRepository {
     type: string;
     id: string;
   }): Promise<DomainEvent[]>;
+
+  publish(
+    batchSize: number,
+    onBatchLocked: (events: DomainEvent[]) => Promise<void>,
+  ): Promise<{ numberOfEventsProcessed: number }>;
 }

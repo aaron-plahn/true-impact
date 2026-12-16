@@ -6,11 +6,12 @@ import {
 } from '@nestjs/common';
 import { Pool } from 'pg';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
-import { EventFactory } from 'src/postgresql/event-factory';
 import {
-  mapPostgresEventRowToEventDto,
-  PostgresEventDocument,
-} from 'src/postgresql/postgres-event.repository';
+  DomainEvent,
+  EVENT_REPOSITORY_INJECTION_TOKEN,
+  type IEventRepository,
+} from 'src/libs/cqrs-es';
+import { EventFactory } from 'src/postgresql/event-factory';
 import { PG_POOL_INJECTION_TOKEN } from 'src/postgresql/postgres.module';
 import { KafkaEventProducer } from './kafka-event-producer';
 
@@ -36,6 +37,8 @@ export class KafkaOutboxPollerService
     @Inject(PG_POOL_INJECTION_TOKEN)
     private readonly pgPool: Pool,
     private readonly eventFactory: EventFactory,
+    @Inject(EVENT_REPOSITORY_INJECTION_TOKEN)
+    private readonly eventRepository: IEventRepository,
   ) {}
 
   onApplicationBootstrap() {
@@ -62,83 +65,44 @@ export class KafkaOutboxPollerService
   }
 
   private async pollAndPublish(): Promise<void> {
-    const client = await this.pgPool.connect();
-
     let numberOfEventsProcessed = 0;
 
-    let hasError = false;
-
     try {
-      await client.query('BEGIN');
+      console.log('KAFKA OUTBOX: ATTEMPT PUBLICATION');
 
-      const { rows } = await client.query<PostgresEventDocument>(
-        `
-        WITH next_events AS (
-            SELECT DISTINCT ON (stream_id) stream_id, revision
-            FROM events
-            WHERE is_published = FALSE
-            ORDER BY stream_id, revision ASC
-            LIMIT $1
-        )
-        SELECT e.*
-        FROM events e
-        JOIN next_events ne ON e.stream_id = ne.stream_id AND e.revision = ne.revision
-        FOR UPDATE OF e SKIP LOCKED;
-        `,
-        [EVENT_CAPTURE_BATCH_SIZE],
+      const publicationResult = await this.eventRepository.publish(
+        EVENT_CAPTURE_BATCH_SIZE,
+        async (events) => {
+          await this.kafkaProducer.publishBatch(
+            FLAG_AGGREGATE_TYPE,
+            // TODO How do we handle the typing of metadata?
+            events as (DomainEvent & { revision: number })[],
+          );
+        },
       );
 
-      numberOfEventsProcessed = rows.length;
+      numberOfEventsProcessed = publicationResult.numberOfEventsProcessed;
 
-      if (numberOfEventsProcessed > 0) {
-        await this.kafkaProducer.publishBatch(
-          /**
-           * This is not right. We need to group messages by aggreate type before we get here.
-           */
-          FLAG_AGGREGATE_TYPE,
-          /**
-           * TODO We have to pipe the rows through the event factory
-           */
-          rows.map((rawRow) =>
-            this.eventFactory.build(mapPostgresEventRowToEventDto(rawRow)),
-          ),
-        );
-
-        const streamIds = rows.map((r) => r.stream_id);
-
-        const revisions = rows.map((r) => r.revision);
-
-        await client.query(
-          `
-            UPDATE events AS e 
-            SET is_published = TRUE
-            FROM unnest($1::text[], $2::int[]) AS updated(stream_id, revision)
-            WHERE e.stream_id = updated.stream_id
-            AND e.revision = updated.revision;
-            `,
-          [streamIds, revisions],
-        );
-      }
-
-      await client.query('COMMIT');
+      console.log({
+        kafkaOutBoxEventsProcessed: numberOfEventsProcessed,
+      });
     } catch (error) {
-      hasError = true;
-
+      console.log({
+        kafkaOutboxError: JSON.stringify(error),
+      });
       this.logger.log(
         `Failed to set batch of events as published in PostgreSQL polling hook`,
         error,
       );
 
-      await client.query('ROLLBACK');
-
       this.logger.error(`Failed to publish events`, error);
     } finally {
-      client.release(hasError);
-
       const nextDelay =
         numberOfEventsProcessed === EVENT_CAPTURE_BATCH_SIZE
           ? 0
           : EVENT_CAPTURE_POLLING_INTERVAL_MS; // if we had a full batch, process the next batch, otherwise wait 250 ms
+
+      console.log('KAFKA OUTBOX: SCHEDULE NEXT POLL!!');
 
       this.scheduleNextPoll(nextDelay);
     }
