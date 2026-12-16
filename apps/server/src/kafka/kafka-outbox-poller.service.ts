@@ -4,7 +4,6 @@ import {
   OnApplicationBootstrap,
   OnModuleDestroy,
 } from '@nestjs/common';
-import { Pool } from 'pg';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
 import { USER_AGGREGATE_TYPE } from 'src/features/users/constants';
 import {
@@ -12,8 +11,6 @@ import {
   EVENT_REPOSITORY_INJECTION_TOKEN,
   type IEventRepository,
 } from 'src/libs/cqrs-es';
-import { EventFactory } from 'src/postgresql/event-factory';
-import { PG_POOL_INJECTION_TOKEN } from 'src/postgresql/postgres.module';
 import { KafkaEventProducer } from './kafka-event-producer';
 
 const EVENT_CAPTURE_BATCH_SIZE = 500;
@@ -35,9 +32,6 @@ export class KafkaOutboxPollerService
 
   constructor(
     private readonly kafkaProducer: KafkaEventProducer,
-    @Inject(PG_POOL_INJECTION_TOKEN)
-    private readonly pgPool: Pool,
-    private readonly eventFactory: EventFactory,
     @Inject(EVENT_REPOSITORY_INJECTION_TOKEN)
     private readonly eventRepository: IEventRepository,
   ) {}

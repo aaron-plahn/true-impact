@@ -89,9 +89,8 @@ describe(`GroupSessionLocation.validateInvariants`, () => {
   });
 
   describe(`when the location is invalid`, () => {
-    // TODO Support this use case
     describe(`when specifying a community ID`, () => {
-      it.only(`should return no errors`, () => {
+      it(`should return no errors`, () => {
         const invalidLocation = buildTestInstance(
           GroupSessionLocation,
           {

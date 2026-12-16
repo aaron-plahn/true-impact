@@ -1044,7 +1044,7 @@ describe(`Survey Management Scenarios`, () => {
           });
 
           describe(`when the question does not exist`, () => {
-            it.only(`should return the expected error response`, async () => {
+            it(`should return the expected error response`, async () => {
               await assertCommandScenarioError({
                 httpClient,
                 endpoint: commandEndpoint,
