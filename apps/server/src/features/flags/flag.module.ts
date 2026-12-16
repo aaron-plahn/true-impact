@@ -1,13 +1,11 @@
 import { ClientKafka } from '@nestjs/microservices';
-import { lastValueFrom } from 'rxjs';
-import { KAFKA_SERVICE_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
+import { KAFKA_CLIENT_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
 import { PostgresModule } from 'src/postgresql/postgres.module';
 import { AuthModule } from '../../auth/auth.module';
 import { InMemoryQueryRepository } from '../../common/persistence';
 import {
   CommandHandlerService,
-  DomainEvent,
   EVENT_REPOSITORY_INJECTION_TOKEN,
   EventSourcedCommandRepository,
   IEventRepository,
@@ -83,32 +81,12 @@ import { FlagQueryService, FlagViewModel } from './queries';
     },
     {
       provide: CommandHandlerService,
-      useFactory: (moduleRef: ModuleRef, kafkaClient: ClientKafka) => {
-        const commandHandlerService = new CommandHandlerService(
-          {
-            resolve(injectionToken) {
-              return moduleRef.get(injectionToken);
-            },
+      useFactory: (moduleRef: ModuleRef, _kafkaClient: ClientKafka) => {
+        const commandHandlerService = new CommandHandlerService({
+          resolve(injectionToken) {
+            return moduleRef.get(injectionToken);
           },
-          /**
-           * TODO We need to pull events from our event store into the messaging queue.
-           * At that point, we can do away with this event publisher.
-           */
-          {
-            publishEvent: (e: DomainEvent) => {
-              // We promisify the Observable because we find promises easier to reason about and especially to debug
-              return lastValueFrom(
-                kafkaClient.emit(e.payload.aggregateCompositeIdentifier.type, {
-                  key: e.payload.aggregateCompositeIdentifier.id,
-                  value: e,
-                  headers: {
-                    'event-type': e.type,
-                  },
-                }),
-              );
-            },
-          },
-        );
+        });
 
         commandHandlerService
           .register({
@@ -123,7 +101,7 @@ import { FlagQueryService, FlagViewModel } from './queries';
         return commandHandlerService;
       },
       // TODO no magic string for kafka service
-      inject: [ModuleRef, KAFKA_SERVICE_INJECTION_TOKEN],
+      inject: [ModuleRef, KAFKA_CLIENT_INJECTION_TOKEN],
     },
   ],
   exports: [FLAG_VALIDATION_SERVICE_INJECTION_TOKEN, FlagQueryService],

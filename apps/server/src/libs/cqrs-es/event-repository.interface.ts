@@ -3,6 +3,8 @@ export interface EventDto {
   streamId: string;
   payload: Record<string, unknown>;
   meta: Record<string, unknown>;
+  // TODO put this on the meta?
+  revision: number;
 }
 
 export interface EventPayload {
@@ -32,7 +34,7 @@ export type WithEventMetadata<
   T extends DomainEvent,
   U = Record<string, unknown>,
 > = T & {
-  metadata: U;
+  meta: U;
   revision: number;
   streamId: string;
 };
@@ -51,4 +53,9 @@ export interface IEventRepository {
     type: string;
     id: string;
   }): Promise<DomainEvent[]>;
+
+  publish(
+    batchSize: number,
+    onBatchLocked: (events: DomainEvent[]) => Promise<void>,
+  ): Promise<{ numberOfEventsProcessed: number }>;
 }

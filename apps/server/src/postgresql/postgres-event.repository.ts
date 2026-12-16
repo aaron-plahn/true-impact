@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Pool } from 'pg';
 import {
   DomainEvent,
@@ -13,19 +14,35 @@ import { Inject } from '../libs/framework';
 import { EventFactory } from './event-factory';
 import { PG_POOL_INJECTION_TOKEN } from './postgres.module';
 
-export interface EventDocument {
+interface PostgresEventDocument {
   event_type: string;
   stream_id: string;
   payload: Record<string, unknown>;
+  // TODO How do we deal with migrating MetaData
+  // TODO Correlation and causation IDs
   metadata: Record<string, unknown>;
   revision: number;
 }
 
-const thinMap = (row: EventDocument): EventDto => {
-  const streamId = row.stream_id;
-  const type = row.event_type;
+const mapPostgresEventRowToEventDto = (
+  originalRow: PostgresEventDocument,
+): EventDto => {
+  // avoid side-effects on the original row
+  const row = JSON.parse(JSON.stringify(originalRow)) as EventDto;
 
-  Object.assign(row, { streamId, type });
+  const streamId = originalRow.stream_id;
+  const type = originalRow.event_type;
+
+  /**
+   * TODO Should we just stick all extra props on `metadata`?
+   */
+  const revision = row.revision;
+
+  row.meta = { streamId };
+
+  row.type = type;
+
+  row.revision = revision;
 
   // @ts-expect-error We modify this in-place to avoid cloning unnecessarily.
   delete row.stream_id;
@@ -33,10 +50,12 @@ const thinMap = (row: EventDocument): EventDto => {
   // @ts-expect-error We modify this in-place to avoid cloning unnecessarily.
   delete row.event_type;
 
-  return row as unknown as EventDto;
+  return row;
 };
 
 export class PostgresEventRepository implements IEventRepository {
+  private readonly logger = new Logger(PostgresEventRepository.name);
+
   constructor(
     @Inject(PG_POOL_INJECTION_TOKEN)
     private readonly pool: Pool,
@@ -95,12 +114,12 @@ export class PostgresEventRepository implements IEventRepository {
     const query = `
         INSERT INTO events (stream_id, event_type, payload, metadata, revision)
         SELECT 
-          unpacked.streamId,
+          unpacked.stream_id,
           unpacked.type,
           unpacked.payload,
           unpacked.metadata,
           unpacked.revision
-        FROM jsonb_to_recordset($1::jsonb) AS unpacked(streamId text, type text, payload jsonb, metadata jsonb, revision int )
+        FROM jsonb_to_recordset($1::jsonb) AS unpacked(stream_id text, type text, payload jsonb, metadata jsonb, revision int )
         ON CONFLICT (stream_id, revision) DO NOTHING
         RETURNING *;
     `;
@@ -116,13 +135,27 @@ export class PostgresEventRepository implements IEventRepository {
     }
 
     const jsonPayload = JSON.stringify(
-      events.map(({ type, payload, metadata }, index) => ({
-        streamId,
-        type,
-        payload,
-        metadata,
-        revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
-      })),
+      events.map(({ type, payload, meta: metadata = {} }, index) => {
+        const now = Date.now();
+
+        /**
+         * In the future, we may support back-dating \ multi-timeline. For now, there is no difference between the following 2 dates.
+         */
+        metadata.dateEffective = now;
+
+        metadata.dateCreated = now;
+
+        /**
+         * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
+         */
+        return {
+          stream_id: streamId,
+          type,
+          payload,
+          metadata,
+          revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
+        };
+      }),
     );
 
     const result = await client
@@ -183,23 +216,21 @@ export class PostgresEventRepository implements IEventRepository {
       : [];
 
     const rawResult = await this.pool
-      .query<EventDocument>(selectAllEvents, bindVars)
+      .query<PostgresEventDocument>(selectAllEvents, bindVars)
       .catch((e) => {
         // TODO return errors
         throw e;
       });
 
-    /**
-     * It is the feature module's responsibility to register event factory functions
-     * per event type introduced in said module.
-     */
     const eventInstances = rawResult.rows.map((row) => {
-      const plainEvent = this.eventFactory.build(thinMap(row));
+      const plainEvent = this.eventFactory.build(
+        mapPostgresEventRowToEventDto(row),
+      );
 
       const { metadata } = row;
 
       const eventWithMetadata = Object.assign(plainEvent, {
-        metadata,
+        meta: metadata,
         revision: row.revision,
         streamId: row.stream_id,
       });
@@ -208,6 +239,91 @@ export class PostgresEventRepository implements IEventRepository {
     });
 
     return eventInstances;
+  }
+
+  async publish(
+    batchSize: number,
+    onBatchLocked: (events: DomainEvent[]) => Promise<void>,
+  ): Promise<{ numberOfEventsProcessed: number }> {
+    let hasError = false;
+
+    let numberOfEventsProcessed = 0;
+
+    const streamIds: string[] = [];
+
+    const revisions: number[] = [];
+
+    const client = await this.pool.connect();
+
+    try {
+      // begin transaction
+      // read batch
+      // IoC -> callback
+      // commit
+
+      await client.query('BEGIN');
+
+      const { rows } = await client.query<PostgresEventDocument>(
+        `
+        WITH next_events AS (
+            SELECT DISTINCT ON (stream_id) stream_id, revision
+            FROM events
+            WHERE is_published = FALSE
+            ORDER BY stream_id, revision ASC
+            LIMIT $1
+        )
+        SELECT e.*
+        FROM events e
+        JOIN next_events ne ON e.stream_id = ne.stream_id AND e.revision = ne.revision
+        FOR UPDATE OF e SKIP LOCKED;
+        `,
+        [batchSize],
+      );
+
+      numberOfEventsProcessed = rows.length;
+
+      if (numberOfEventsProcessed > 0) {
+        const events = rows.map((row) =>
+          this.eventFactory.build(mapPostgresEventRowToEventDto(row)),
+        );
+
+        if (typeof onBatchLocked === 'function') {
+          await onBatchLocked(events);
+        }
+      }
+
+      streamIds.push(...rows.map((r) => r.stream_id));
+
+      revisions.push(...rows.map((r) => r.revision));
+    } catch (error) {
+      hasError = true;
+
+      this.logger.log(
+        `Failed to set batch of events as published in PostgreSQL polling hook`,
+        error,
+      );
+
+      await client.query('ROLLBACK');
+    } finally {
+      await client.query(
+        `
+            UPDATE events AS e 
+            SET is_published = TRUE
+            FROM unnest($1::text[], $2::int[]) AS updated(stream_id, revision)
+            WHERE e.stream_id = updated.stream_id
+            AND e.revision = updated.revision;
+            `,
+        [streamIds, revisions],
+      );
+
+      await client.query('COMMIT');
+
+      client.release(hasError);
+    }
+
+    return {
+      numberOfEventsProcessed,
+    };
   }
 
   /**

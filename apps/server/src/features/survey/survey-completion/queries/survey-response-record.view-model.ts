@@ -569,7 +569,7 @@ export class SurveyResponseRecordViewModel {
       ) as SurveySubmitted | undefined;
 
       if (submissionEvent) {
-        submissionTime = submissionEvent.metadata.dateEffective;
+        submissionTime = submissionEvent.meta.dateEffective;
       }
     }
 
@@ -622,7 +622,7 @@ export class SurveyResponseRecordViewModel {
               event.type === 'SURVEY_SUBMITTED',
           ) as SurveySubmitted;
 
-          const submissionTime = submissionEvent?.metadata?.dateEffective;
+          const submissionTime = submissionEvent?.meta?.dateEffective;
 
           // TODO inject an analyzer instance, not a DTO here
           const report = domainModel.responses.reduce(

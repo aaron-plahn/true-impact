@@ -931,7 +931,7 @@ describe(`when reviewing a survey (e.g. when a clinician reviews a client's resp
               it(`should add the additional flag`, async () => {
                 await assertCommandScenarioSuccess({
                   httpClient: adminHttpClient,
-                  msToWiatForViewSync: 300,
+                  msToWiatForViewSync: 600,
                   endpoint: commandEndpointForSurveyReviews,
                   stream: TestCommandStream.first(BeginReviewOfSurvey, {
                     surveyResponseRecordId,

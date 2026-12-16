@@ -20,7 +20,7 @@ export class SurveySubmittedPayload {
       },
     },
     // TODO dummy date.now
-    metadata: { dateEffective: 12345 },
+    meta: { dateEffective: 12345 },
   },
 })
 export class SurveySubmitted {
@@ -28,21 +28,21 @@ export class SurveySubmitted {
 
   readonly payload: SurveySubmittedPayload;
 
-  readonly metadata: {
+  readonly meta: {
     // Unix timestamp
     dateEffective: number;
   };
 
   constructor({
-    metadata,
+    meta,
     payload,
   }: {
-    metadata: { dateEffective: number };
+    meta: { dateEffective: number };
     payload: SurveySubmittedPayload;
   }) {
     this.payload = plainToInstance(SurveySubmittedPayload, payload);
 
-    this.metadata = metadata;
+    this.meta = meta;
   }
 
   static fromPersistenceDto(dto: SurveySubmitted): SurveySubmitted {

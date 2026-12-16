@@ -6,9 +6,11 @@ import {
   Transport,
 } from '@nestjs/microservices';
 import { ConfigModule, ConfigService, Module } from '../libs/framework';
-import { KAFKA_SERVICE_INJECTION_TOKEN } from './constants';
+import { KAFKA_CLIENT_INJECTION_TOKEN } from './constants';
 import { KafkaAdminService } from './kafka-admin.service';
 import { EventDispatchController } from './kafka-event-bus.controller';
+import { KafkaEventProducer } from './kafka-event-producer';
+import { KafkaOutboxPollerService } from './kafka-outbox-poller.service';
 
 @Module({
   controllers: [EventDispatchController],
@@ -16,7 +18,7 @@ import { EventDispatchController } from './kafka-event-bus.controller';
     DiscoveryModule,
     MicroserviceClientsModule.registerAsync([
       {
-        name: KAFKA_SERVICE_INJECTION_TOKEN,
+        name: KAFKA_CLIENT_INJECTION_TOKEN,
         imports: [ConfigModule],
         useFactory: (configService: ConfigService) => {
           const dynamicOptions: KafkaOptions = {
@@ -50,7 +52,7 @@ import { EventDispatchController } from './kafka-event-bus.controller';
       },
     ]),
   ],
-  providers: [KafkaAdminService],
+  providers: [KafkaAdminService, KafkaEventProducer, KafkaOutboxPollerService],
   exports: [MicroserviceClientsModule, KafkaAdminService],
 })
 export class KafkaModule {}

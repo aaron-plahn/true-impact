@@ -10,7 +10,6 @@ import {
   CommunityViewModelClientDto,
 } from '../../../features/communities/queries';
 import { CreateFlag } from '../../../features/flags/commands';
-import { FlagViewModelClientDto } from '../../../features/flags/queries';
 import { TestCommandStream } from '../../../libs/cqrs-es';
 import { assertTextMatchesAll } from '../../../libs/test-utils';
 import {
@@ -92,31 +91,27 @@ describe(`Client Management Scenarios`, () => {
           .data as CommunityViewModel[]
       )[0].id;
 
-      await assertCommandSuccess({
+      await assertCommandScenarioSuccess({
         httpClient,
         endpoint: flagCommandsEndpoint,
-        commandFsa: TestCommandStream.buildOne(CreateFlag, {
+        onSuccess: (acks) => {
+          flagId = acks[0].id;
+        },
+        stream: TestCommandStream.first(CreateFlag, {
           label: flagLabel,
         }),
       });
 
-      flagId = (
-        (await httpClient.get(flagIndexEndpoint)).data as CommunityViewModel[]
-      )[0].id;
-
-      await assertCommandSuccess({
+      await assertCommandScenarioSuccess({
         httpClient,
         endpoint: flagCommandsEndpoint,
-        commandFsa: TestCommandStream.buildOne(CreateFlag, {
+        stream: TestCommandStream.first(CreateFlag, {
           label: secondFlagLabel,
         }),
+        onSuccess: (acks) => {
+          secondFlagId = acks[0].id;
+        },
       });
-
-      const allFlags = (await httpClient.get(flagIndexEndpoint))
-        .data as FlagViewModelClientDto[];
-
-      secondFlagId = allFlags.find((f) => f.label === secondFlagLabel)
-        ?.id as string;
     });
 
     describe(`when creating a client`, () => {
