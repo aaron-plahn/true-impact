@@ -38,11 +38,6 @@ export class ClientQueryService {
     const searchResult = await this.repository.fetchById({ id });
 
     if (!searchResult) {
-      console.log({
-        id,
-        message: 'WAH MARIOOOOOOOOOOOOOOOOOOOOO',
-      });
-
       return null;
     }
 
@@ -84,7 +79,7 @@ export class ClientQueryService {
 
   // TODO inject `user` and user filter \ pagination options
   async fetchMany(): Promise<ClientIndexListRowViewDto[] | TrueImpactError> {
-    const domainModels = await this.repository.fetchMany();
+    const viewModels = await this.repository.fetchMany();
 
     const flagsById = new Map<string, FlagViewModel>();
 
@@ -98,8 +93,9 @@ export class ClientQueryService {
       flagsById.set(f.id, f);
     });
 
-    const viewModels = domainModels.map((vm) => vm.toIndexTableRow());
+    // TODO inject flags?
+    const rows = viewModels.map((vm) => vm.toIndexTableRow());
 
-    return viewModels;
+    return rows;
   }
 }

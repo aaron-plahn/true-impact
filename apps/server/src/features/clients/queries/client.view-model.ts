@@ -290,7 +290,7 @@ export class ClientViewModel {
     fullName: FullName;
     isIndigenous: YesNoOrUnknown;
     community?: CommunityViewModelClientDto;
-    flagIds: Set<string>;
+    flagIds: Set<string> | string[];
     surveyResponses: SurveyResponseRecordViewModelClientDto[];
   }) {
     this.id = id;
@@ -307,6 +307,10 @@ export class ClientViewModel {
 
     if (flagIds instanceof Set) {
       this.flagIds = flagIds;
+    }
+
+    if (Array.isArray(flagIds)) {
+      this.flagIds = new Set(flagIds);
     }
 
     this.surveyResponses = surveyResponses;

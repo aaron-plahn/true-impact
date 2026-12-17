@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CommunityViewModel } from '../../../../features/communities/queries';
+import { CommunityQueryService } from '../../../../features/communities/queries';
 import {
   EventConsumer,
   OnEvent,
@@ -16,8 +16,7 @@ export class CommunityAffiliationAddedForClientEventConsumer implements EventCon
   constructor(
     @InjectQueryRepository(ClientViewModel)
     private readonly clientQueryRepository: IQueryRepository<ClientViewModel>,
-    @InjectQueryRepository(CommunityViewModel)
-    private readonly communityQueryService: IQueryRepository<CommunityViewModel>,
+    private readonly communityQueryService: CommunityQueryService,
   ) {}
 
   async handle(event: CommunityAffiliationAddedForClient): Promise<void> {
@@ -40,9 +39,7 @@ export class CommunityAffiliationAddedForClientEventConsumer implements EventCon
      *
      * TODO Introduce a dedicated `ClientCommunityView`.
      */
-    const community = await this.communityQueryService.fetchById({
-      id: communityId,
-    });
+    const community = await this.communityQueryService.fetchById(communityId);
 
     if (!community) {
       // Trigger a retry until landing on the Dead Letter Queue
@@ -53,7 +50,8 @@ export class CommunityAffiliationAddedForClientEventConsumer implements EventCon
 
     await this.clientQueryRepository.upsert({
       id: clientId,
-      community: community?.toClientDto(),
+      community,
+      isIndigenous: 'Yes',
     });
   }
 }

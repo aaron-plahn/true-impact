@@ -4,7 +4,6 @@ import { WithEventMetadata } from '../../../../libs/cqrs-es';
 import {
   EnumeratedType,
   NestedDataType,
-  NonEmptyString,
   NonNegativeInteger,
   TrueImpactDataExample,
 } from '../../../../libs/data-types';
@@ -37,13 +36,6 @@ export class ClientCreatedPayload {
     },
   )
   isIndigenous?: 'Yes' | 'No' | 'Unknown';
-
-  @NonEmptyString({
-    label: 'community ID',
-    description: `identifies the community the client belongs too`,
-    isOptional: true,
-  })
-  communityId?: string;
 }
 
 export const CLIENT_CREATED = 'CLIENT_CREATED';

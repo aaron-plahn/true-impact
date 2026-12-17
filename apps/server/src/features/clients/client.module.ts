@@ -29,6 +29,7 @@ import { PostgresModule } from 'src/postgresql/postgres.module';
 import { FlagModule } from '../flags/flag.module';
 import { Client } from './client.aggregate-root';
 import { CLIENT_AGGREGATE_TYPE } from './client.composite-identifier';
+import { CommunityAffiliationAddedForClientEventConsumer } from './commands/add-community-affiliation-for-client/community-affiliation-added-for-client.event-consumer';
 import { ClientCreatedEventConsumer } from './commands/create-client/client-created.event-consumer';
 import { ClientFlaggedEventConsumer } from './commands/flag-client/client-flagged.event-consumer';
 import { CLIENT_COMMAND_REPOSITORY_INJECTION_TOKEN } from './constants';
@@ -53,7 +54,7 @@ import { ClientQueryService } from './services/client-query.service';
     // Event Consumers
     ClientCreatedEventConsumer,
     ClientFlaggedEventConsumer,
-    CommunityAffiliationAddedForClient,
+    CommunityAffiliationAddedForClientEventConsumer,
     {
       provide: CLIENT_COMMAND_REPOSITORY_INJECTION_TOKEN,
       useFactory: (

@@ -281,7 +281,6 @@ export class Client
         fullName,
         dateOfBirth,
         isIndigenous,
-        communityId,
       },
     } = event;
 
@@ -307,7 +306,6 @@ export class Client
       dateOfBirth: dateOfBirthBuild,
       isIndigenous:
         typeof isIndigenous === 'undefined' ? 'Unknown' : isIndigenous,
-      communityId,
       flagIds: [],
     });
 
@@ -387,10 +385,20 @@ export class Client
           isIndigenous: isNonEmptyString(isIndigenous)
             ? isIndigenous
             : 'Unknown',
-          communityId,
         },
       }),
     );
+
+    if (communityId) {
+      result.eventHistory.push(
+        new CommunityAffiliationAddedForClient({
+          payload: {
+            aggregateCompositeIdentifier: result.getCompositeIdentifier(),
+            communityId,
+          },
+        }),
+      );
+    }
 
     return result;
   }
