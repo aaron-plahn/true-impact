@@ -38,6 +38,11 @@ export class ClientQueryService {
     const searchResult = await this.repository.fetchById({ id });
 
     if (!searchResult) {
+      console.log({
+        id,
+        message: 'WAH MARIOOOOOOOOOOOOOOOOOOOOO',
+      });
+
       return null;
     }
 

@@ -265,7 +265,7 @@ export class ClientViewModel {
 
   community?: CommunityViewModelClientDto;
 
-  flagIds: Set<string>;
+  flagIds = new Set<string>();
 
   // these are sorted by completion date (most recent first)
   surveyResponses: SurveyResponseRecordViewModelClientDto[];
@@ -299,7 +299,7 @@ export class ClientViewModel {
 
     this.revision = revision;
 
-    this.fullName = fullName;
+    this.fullName = FullName.fromDto(fullName);
 
     this.isIndigenous = isIndigenous;
 

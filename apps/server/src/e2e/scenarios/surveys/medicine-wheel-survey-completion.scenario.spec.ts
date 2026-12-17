@@ -199,6 +199,8 @@ describe(`Medicine wheel survey completion`, () => {
 
     await assertCommandScenarioSuccess({
       httpClient: adminHttpClient,
+      // TODO reduce this. We are currently logging for each event handler that is not yet handled.
+      msToWiatForViewSync: 1000,
       endpoint: surveyManagementCommandsEndpoint,
       stream: TestCommandStream.first(
         ImportSurvey,
