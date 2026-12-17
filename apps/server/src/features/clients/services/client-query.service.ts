@@ -1,3 +1,5 @@
+import { SurveyResponseQueryService } from 'src/features/survey/survey-completion/queries';
+import { SurveyResponseRecordViewModelClientDto } from 'src/features/survey/survey-completion/queries/survey-response-record.view-model';
 import { type IQueryRepository } from 'src/libs/cqrs-es';
 import { InjectQueryRepository } from 'src/postgresql/get-query-repository-injection-token';
 import {
@@ -5,6 +7,7 @@ import {
   FlagViewModel,
 } from '../../../features/flags/queries';
 import { TrueImpactError } from '../../../libs/data-types';
+import { CLIENT_AGGREGATE_TYPE } from '../client.composite-identifier';
 import {
   ClientIndexListRowViewDto,
   ClientViewModel,
@@ -18,7 +21,7 @@ export class ClientQueryService {
     private readonly repository: IQueryRepository<ClientViewModel>,
     private readonly flagQueryService: FlagQueryService,
     // TODO denormalize survey responses
-    // private readonly surveyResponseQueryService: SurveyResponseQueryService,
+    private readonly surveyResponseQueryService: SurveyResponseQueryService,
   ) {}
 
   // TODO We may want to inject the user context for permissions.
@@ -43,7 +46,28 @@ export class ClientQueryService {
       flagsById.set(f.id, f);
     });
 
-    return searchResult.toClientDto({ flagsById });
+    const reportsForClient =
+      await this.surveyResponseQueryService.forParticipant({
+        type: CLIENT_AGGREGATE_TYPE,
+        id,
+      });
+
+    if (reportsForClient instanceof Error) {
+      return new TrueImpactError(
+        `Failed to fetch client [${id}]. Failed to fetch survey responses for this client.`,
+        [reportsForClient],
+      );
+    }
+
+    const surveyResponsesByClientId = new Map<
+      string,
+      SurveyResponseRecordViewModelClientDto[]
+    >().set(
+      id,
+      reportsForClient.map((r) => r.toClientDto()),
+    );
+
+    return searchResult.toClientDto({ flagsById, surveyResponsesByClientId });
   }
 
   // TODO inject `user` and user filter \ pagination options

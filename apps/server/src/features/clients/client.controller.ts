@@ -174,7 +174,7 @@ const layout: TableLayout<keyof ClientIndexListRowViewDto> = {
 @Controller('clients')
 export class ClientController implements OnModuleInit {
   constructor(
-    private readonly clientsService: ClientQueryService,
+    private readonly clientQueryService: ClientQueryService,
     private readonly commandHandlerService: CommandHandlerService,
   ) {}
 
@@ -247,7 +247,7 @@ export class ClientController implements OnModuleInit {
     example,
   })
   async fetchById(@IdParam() id: string) {
-    const result = await this.clientsService.fetchById(id);
+    const result = await this.clientQueryService.fetchById(id);
 
     return result;
   }
@@ -275,7 +275,7 @@ export class ClientController implements OnModuleInit {
     { filter, pagination }: QueryOptions,
   ): Promise<IndexTable<ClientIndexListRowViewDto> | TrueImpactError> {
     // TODO pass the filter to the query service
-    const clients = await this.clientsService.fetchMany();
+    const clients = await this.clientQueryService.fetchMany();
 
     if (clients instanceof Error) {
       return clients;
@@ -377,7 +377,7 @@ export class ClientController implements OnModuleInit {
 
     // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-    await this.clientsService.repository.clear(CLIENT_AGGREGATE_TYPE);
+    await this.clientQueryService.repository.clear(CLIENT_AGGREGATE_TYPE);
 
     return 'OK';
   }

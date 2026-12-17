@@ -280,6 +280,10 @@ export class ClientViewModel {
      * with an eager denormalization approach.
      */
     flagsById: Map<string, FlagViewModel>;
+    surveyResponsesByClientId: Map<
+      string,
+      SurveyResponseRecordViewModelClientDto[]
+    >;
   }): ClientViewModelClientDto {
     const flagsById = new Map<string, FlagViewModelClientDto>();
 
@@ -294,6 +298,9 @@ export class ClientViewModel {
 
     const isAddCommunityAvailable =
       !this.community && this.isIndigenous !== 'No';
+
+    const surveyResponses =
+      context.surveyResponsesByClientId.get(this.id) || [];
 
     const result: ClientViewModelClientDto = {
       id: this.id,
@@ -347,7 +354,7 @@ export class ClientViewModel {
       //   ],
       // },
       flagsById: deepConvertMapToObject(flagsById),
-      surveyResponses: this.surveyResponses,
+      surveyResponses,
     };
 
     return result;
