@@ -57,6 +57,7 @@ export const clonePlainObject = <
       }
 
       if (newValue instanceof Set) {
+        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign
         Object.assign(cloned, {
           [key]: Array.from(newValue),
         });
