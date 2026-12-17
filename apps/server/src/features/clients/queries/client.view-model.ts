@@ -1,8 +1,3 @@
-import { WithEventMetadata } from 'src/libs/cqrs-es';
-import {
-  buildCommandForm,
-  TISduiCommand,
-} from 'src/libs/server-driven-ui/commands';
 import { FullName, FullNameDto } from '../../../common/full-name';
 import { CommunityViewModelClientDto } from '../../../features/communities/queries';
 import {
@@ -10,6 +5,7 @@ import {
   FlagViewModelClientDto,
 } from '../../../features/flags/queries';
 import { SurveyResponseRecordViewModelClientDto } from '../../../features/survey/survey-completion/queries/survey-response-record.view-model';
+import { WithEventMetadata } from '../../../libs/cqrs-es';
 import type { YesNoOrUnknown } from '../../../libs/data-types';
 import {
   deepConvertMapToObject,
@@ -20,6 +16,10 @@ import {
   TrueImpactDataExample,
 } from '../../../libs/data-types';
 import { LookupTable } from '../../../libs/data-types/schema-management/decorators/lookup-table.decorator';
+import {
+  buildCommandForm,
+  TISduiCommand,
+} from '../../../libs/server-driven-ui/commands';
 import { CLIENT_AGGREGATE_TYPE } from '../client.composite-identifier';
 import { AddCommunityAffiliationForClient, ClientCreated } from '../commands';
 
@@ -211,6 +211,45 @@ export class ClientViewModelClientDto {
   surveyResponses: SurveyResponseRecordViewModelClientDto[];
 }
 
+export type ClientViewModelCreationDto = {
+  id: string;
+
+  revision: string;
+
+  createdAt: number;
+
+  // modifiedAt
+
+  fullName: FullName;
+
+  isIndigenous: YesNoOrUnknown;
+
+  community?: CommunityViewModelClientDto;
+
+  flagIds: Set<string>;
+
+  // these are sorted by completion date (most recent first)
+  surveyResponses: SurveyResponseRecordViewModelClientDto[];
+
+  dateOfBirth: string;
+};
+
+@TrueImpactDataExample<ClientViewModelCreationDto>({
+  example: {
+    id: '123',
+    revision: '1',
+    createdAt: 123456,
+    fullName: FullName.fromDto({
+      firstName: 'Brian',
+      middleNames: [],
+      lastName: 'McRyan',
+    }),
+    isIndigenous: 'Yes',
+    flagIds: new Set(),
+    surveyResponses: [],
+    dateOfBirth: '',
+  },
+})
 export class ClientViewModel {
   id: string;
 
@@ -241,7 +280,7 @@ export class ClientViewModel {
     fullName,
     isIndigenous,
     community,
-    flags,
+    flagIds,
     surveyResponses,
   }: {
     id: string;
@@ -251,7 +290,7 @@ export class ClientViewModel {
     fullName: FullName;
     isIndigenous: YesNoOrUnknown;
     community?: CommunityViewModelClientDto;
-    flags: Set<string>;
+    flagIds: Set<string>;
     surveyResponses: SurveyResponseRecordViewModelClientDto[];
   }) {
     this.id = id;
@@ -266,7 +305,9 @@ export class ClientViewModel {
 
     this.community = community;
 
-    this.flagIds = flags;
+    if (flagIds instanceof Set) {
+      this.flagIds = flagIds;
+    }
 
     this.surveyResponses = surveyResponses;
 
@@ -406,9 +447,13 @@ export class ClientViewModel {
       fullName: FullName.fromDto(fullName),
       isIndigenous: isIndigenous || 'Unknown',
       // New IDs will be added here on events.
-      flags: new Set(),
+      flagIds: new Set(),
       dateOfBirth,
       surveyResponses: [],
     });
+  }
+
+  static fromPersistenceDto(dto: ClientViewModelCreationDto) {
+    return new ClientViewModel(dto);
   }
 }

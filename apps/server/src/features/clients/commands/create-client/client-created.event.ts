@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
-import { WithEventMetadata } from 'src/libs/cqrs-es';
 import { FullName, FullNameDto } from '../../../../common/full-name';
+import { WithEventMetadata } from '../../../../libs/cqrs-es';
 import {
   EnumeratedType,
   NestedDataType,

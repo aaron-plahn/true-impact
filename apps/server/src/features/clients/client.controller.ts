@@ -39,7 +39,11 @@ import {
   UseInterceptors,
 } from '../../libs/framework';
 import { CLIENT_AGGREGATE_TYPE } from './client.composite-identifier';
-import { ClientIndexListRowViewDto, ClientViewModelClientDto } from './queries';
+import {
+  ClientIndexListRowViewDto,
+  ClientViewModel,
+  ClientViewModelClientDto,
+} from './queries';
 import { ClientQueryService } from './services/client-query.service';
 
 const schema = convertToOpenApiSchema(
@@ -367,6 +371,16 @@ export class ClientController implements OnModuleInit {
 
     // TODO ensure the error {message} is returned properly on the response body, right now we get `{ innerErrors: [] }`
     return result;
+  }
+
+  // TODO add an access control test
+  @UseGuards(AdminRbacAuthGuard)
+  // make this test setup and the other test teardown?
+  @Post('test-data')
+  async createManyForTest(@Body() { dtos }: { dtos: ClientViewModel[] }) {
+    await this.clientQueryService.createForTest(dtos);
+
+    return 'OK';
   }
 
   @TestSetupEndpoint()

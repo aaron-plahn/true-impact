@@ -3,7 +3,7 @@ import {
   EventConsumer,
   OnEvent,
   type IQueryRepository,
-} from 'src/libs/cqrs-es';
+} from '../../../../libs/cqrs-es';
 import { InjectQueryRepository } from '../../../../postgresql/get-query-repository-injection-token';
 import { ClientViewModel } from '../../queries';
 import { ClientFlagged } from './client-flagged.event';

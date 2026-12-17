@@ -1,12 +1,12 @@
-import { SurveyResponseQueryService } from 'src/features/survey/survey-completion/queries';
-import { SurveyResponseRecordViewModelClientDto } from 'src/features/survey/survey-completion/queries/survey-response-record.view-model';
-import { type IQueryRepository } from 'src/libs/cqrs-es';
-import { InjectQueryRepository } from 'src/postgresql/get-query-repository-injection-token';
 import {
   FlagQueryService,
   FlagViewModel,
 } from '../../../features/flags/queries';
+import { SurveyResponseQueryService } from '../../../features/survey/survey-completion/queries';
+import { SurveyResponseRecordViewModelClientDto } from '../../../features/survey/survey-completion/queries/survey-response-record.view-model';
+import { type IQueryRepository } from '../../../libs/cqrs-es';
 import { TrueImpactError } from '../../../libs/data-types';
+import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
 import { CLIENT_AGGREGATE_TYPE } from '../client.composite-identifier';
 import {
   ClientIndexListRowViewDto,
@@ -23,6 +23,13 @@ export class ClientQueryService {
     // TODO denormalize survey responses
     private readonly surveyResponseQueryService: SurveyResponseQueryService,
   ) {}
+
+  async createForTest(dtos: ClientViewModel[]) {
+    // TODO[test-performance] expose a create-many to the db
+    for (const dto of dtos) {
+      await this.repository.create(dto);
+    }
+  }
 
   // TODO We may want to inject the user context for permissions.
   async fetchById(
