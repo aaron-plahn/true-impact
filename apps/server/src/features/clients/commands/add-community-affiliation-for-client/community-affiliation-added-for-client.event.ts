@@ -21,11 +21,14 @@ export class CommunityAffiliationAddedForClient {
 
   readonly payload: CommunityAffiliationAddedForClientPayload;
 
-  constructor({
-    payload,
-  }: {
-    payload: CommunityAffiliationAddedForClientPayload;
-  }) {
+  constructor(event: { payload: CommunityAffiliationAddedForClientPayload }) {
+    // TODO remove this- we are only debugging an issue
+    if (!event) {
+      return;
+    }
+
+    const { payload } = event;
+
     this.payload = plainToInstance(
       CommunityAffiliationAddedForClientPayload,
       payload,

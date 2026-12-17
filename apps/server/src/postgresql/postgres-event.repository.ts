@@ -135,27 +135,39 @@ export class PostgresEventRepository implements IEventRepository {
     }
 
     const jsonPayload = JSON.stringify(
-      events.map(({ type, payload, meta: metadata = {} }, index) => {
-        const now = Date.now();
+      events.map(
+        (
+          {
+            type,
+            payload,
+            meta: metadata = {} as {
+              dateEffective: number;
+              dateCreated: number;
+            },
+          },
+          index,
+        ) => {
+          const now = Date.now();
 
-        /**
-         * In the future, we may support back-dating \ multi-timeline. For now, there is no difference between the following 2 dates.
-         */
-        metadata.dateEffective = now;
+          /**
+           * In the future, we may support back-dating \ multi-timeline. For now, there is no difference between the following 2 dates.
+           */
+          metadata.dateEffective = now;
 
-        metadata.dateCreated = now;
+          metadata.dateCreated = now;
 
-        /**
-         * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
-         */
-        return {
-          stream_id: streamId,
-          type,
-          payload,
-          metadata,
-          revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
-        };
-      }),
+          /**
+           * WARNGING PostgreSQL will "case fold" keys when unpacking JSON leading to a mismatch when writing, so camel case is not an option here.
+           */
+          return {
+            stream_id: streamId,
+            type,
+            payload,
+            metadata,
+            revision: revision + index + 1, // offset the 0th new event by 1 from the revision number at fetch time
+          };
+        },
+      ),
     );
 
     const result = await client
@@ -230,7 +242,7 @@ export class PostgresEventRepository implements IEventRepository {
       const { metadata } = row;
 
       const eventWithMetadata = Object.assign(plainEvent, {
-        meta: metadata,
+        meta: metadata as { dateCreated: number; dateEffective: number },
         revision: row.revision,
         streamId: row.stream_id,
       });

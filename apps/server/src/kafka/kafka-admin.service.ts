@@ -1,6 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 import { Kafka } from 'kafkajs';
+import { CLIENT_AGGREGATE_TYPE } from 'src/features/clients/client.composite-identifier';
 import { FLAG_AGGREGATE_TYPE } from 'src/features/flags/constants';
 import { USER_AGGREGATE_TYPE } from 'src/features/users/constants';
 import { KAFKA_CLIENT_INJECTION_TOKEN } from './constants';
@@ -39,6 +40,9 @@ export class KafkaAdminService implements OnModuleInit {
         },
         {
           topic: USER_AGGREGATE_TYPE,
+        },
+        {
+          topic: CLIENT_AGGREGATE_TYPE,
         },
       ],
     });

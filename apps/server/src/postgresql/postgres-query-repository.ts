@@ -1,12 +1,10 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Pool } from 'pg';
 import { NotificationService, ReplaceOperation } from 'src/libs/framework';
 import { IQueryRepository, UniquelyIdentifiable } from '../libs/cqrs-es';
-import { clonePlainObject } from '../libs/data-types';
-import {
-  Ctor,
-  DeepOverrides,
-  DeepPartial,
-} from '../libs/data-types/utility-types';
+import { Ctor, DeepPartial } from '../libs/data-types/utility-types';
 
 export const buildTableNameFromViewModelCtor = (
   ViewModelCtor: Ctor<UniquelyIdentifiable>,
@@ -68,7 +66,9 @@ export class PostgresQueryRepository<
 
     const { data } = rawResult.rows[0];
 
-    return this.buildViewFromDoc(id, data);
+    const result = this.buildViewFromDoc(id, data);
+
+    return result;
   }
 
   async fetchMany(): Promise<TView[]> {
@@ -90,7 +90,32 @@ export class PostgresQueryRepository<
       VALUES ($1,$2::jsonb);
       `;
 
-    const dto = clonePlainObject(view, {} as DeepOverrides<TView>);
+    const replacer = (_, value) => {
+      if (value instanceof Set) {
+        return {
+          $type: 'set',
+          data: Array.from(value),
+        };
+      }
+
+      return value;
+    };
+
+    const reviver = (_, value) => {
+      const test = value as { $type: string; data: unknown[] };
+
+      if (test?.$type === 'set') {
+        return new Set(test.data);
+      }
+
+      return test;
+    };
+
+    // TODO can we move this into our low-level utils lib?
+    const dto = JSON.parse(
+      JSON.stringify(view, replacer),
+      reviver,
+    ) as PostgresViewDocument<TView>['data'];
 
     delete dto['id'];
 
@@ -102,8 +127,41 @@ export class PostgresQueryRepository<
     });
   }
 
-  upsert(_delta: DeepPartial<TView> & UniquelyIdentifiable): Promise<void> {
-    throw new Error('Method not implemented.');
+  // TODO rename this update? mergeUpdate?
+  async upsert(
+    delta: DeepPartial<TView> & UniquelyIdentifiable,
+  ): Promise<void> {
+    const query = `
+      UPDATE ${this.tableName}
+      SET data = data || $1::jsonb
+      WHERE id = $2;
+    `;
+
+    await this.pool.query(query, [JSON.stringify(delta), delta.id]);
+  }
+
+  async append<V>(
+    { id }: UniquelyIdentifiable,
+    { path, valuesToAppend }: { path: string[]; valuesToAppend: V[] },
+  ): Promise<void> {
+    const query = `
+      UPDATE ${this.tableName}
+      SET data = jsonb_set(
+        COALESCE(data, '{}'::jsonb),
+        $1::text[],
+        CASE
+          WHEN jsonb_typeof(data #> $1::text[]) = 'array'
+            THEN (data #> $1::text[]) || $2::jsonb
+          ELSE $2::jsonb
+        END,
+        true -- create the property if missing
+      )
+      WHERE id = $3;
+    `;
+
+    await this.pool.query(query, [path, JSON.stringify(valuesToAppend), id]);
+
+    // TODO publish to client updates channel
   }
 
   delete(_identifiablePartial: UniquelyIdentifiable): Promise<void> {

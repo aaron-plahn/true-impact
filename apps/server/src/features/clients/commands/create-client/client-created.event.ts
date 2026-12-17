@@ -1,9 +1,9 @@
 import { plainToInstance } from 'class-transformer';
 import { FullName, FullNameDto } from '../../../../common/full-name';
+import { WithEventMetadata } from '../../../../libs/cqrs-es';
 import {
   EnumeratedType,
   NestedDataType,
-  NonEmptyString,
   NonNegativeInteger,
   TrueImpactDataExample,
 } from '../../../../libs/data-types';
@@ -36,13 +36,6 @@ export class ClientCreatedPayload {
     },
   )
   isIndigenous?: 'Yes' | 'No' | 'Unknown';
-
-  @NonEmptyString({
-    label: 'community ID',
-    description: `identifies the community the client belongs too`,
-    isOptional: true,
-  })
-  communityId?: string;
 }
 
 export const CLIENT_CREATED = 'CLIENT_CREATED';
@@ -77,9 +70,17 @@ export class ClientCreated {
    */
   public static fromPersistenceDto({
     payload,
+    meta,
   }: {
     payload: ClientCreatedPayload;
+    meta: { dateEffective: number; dateCreated: number };
   }) {
-    return new ClientCreated({ payload });
+    const instance = new ClientCreated({
+      payload,
+    }) as WithEventMetadata<ClientCreated>;
+
+    instance.meta = meta;
+
+    return instance;
   }
 }

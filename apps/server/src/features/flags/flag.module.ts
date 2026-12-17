@@ -3,7 +3,6 @@ import { KAFKA_CLIENT_INJECTION_TOKEN, KafkaModule } from 'src/kafka';
 import { EventFactory } from 'src/postgresql/event-factory';
 import { PostgresModule } from 'src/postgresql/postgres.module';
 import { AuthModule } from '../../auth/auth.module';
-import { InMemoryQueryRepository } from '../../common/persistence';
 import {
   CommandHandlerService,
   EVENT_REPOSITORY_INJECTION_TOKEN,
@@ -25,7 +24,6 @@ import { FlagRelabelledEventConsumer } from './commands/flag-relabelled.event-co
 import {
   FLAG_AGGREGATE_TYPE,
   FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN,
-  FLAG_QUERY_REPOSITORY_DEPENDENCY_TOKEN,
   FLAG_VALIDATION_SERVICE_INJECTION_TOKEN,
 } from './constants';
 import { FlagValidationService } from './external-services';
@@ -48,10 +46,6 @@ import { FlagQueryService, FlagViewModel } from './queries';
     // Event Consumers
     FlagCreatedEventConsumer,
     FlagRelabelledEventConsumer,
-    {
-      provide: FLAG_QUERY_REPOSITORY_DEPENDENCY_TOKEN,
-      useFactory: () => new InMemoryQueryRepository(FlagViewModel),
-    },
     {
       provide: FLAG_COMMAND_REPOSITORY_DEPENDENCY_TOKEN,
       useFactory: (

@@ -1,7 +1,7 @@
 import { type IQueryRepository } from '../../../libs/cqrs-es';
 import { TrueImpactError } from '../../../libs/data-types';
 import { InjectQueryRepository } from '../../../postgresql/get-query-repository-injection-token';
-import { FlagViewModel, FlagViewModelClientDto } from './flag.view-model';
+import { FlagViewModel } from './flag.view-model';
 
 export class FlagQueryService {
   constructor(
@@ -9,9 +9,7 @@ export class FlagQueryService {
     private readonly flagQueryRepository: IQueryRepository<FlagViewModel>,
   ) {}
 
-  async fetchById(
-    id: string,
-  ): Promise<FlagViewModelClientDto | TrueImpactError> {
+  async fetchById(id: string): Promise<FlagViewModel | TrueImpactError> {
     const searchResult = await this.flagQueryRepository.fetchById({ id });
 
     if (!searchResult) {
@@ -23,13 +21,13 @@ export class FlagQueryService {
     }
 
     // TODO Inject the user
-    return searchResult.toClientDto();
+    return searchResult;
   }
 
   // TODO inject filters and the user
-  async fetchMany(): Promise<FlagViewModelClientDto[] | TrueImpactError> {
+  async fetchMany(): Promise<FlagViewModel[] | TrueImpactError> {
     const domainModels = await this.flagQueryRepository.fetchMany();
 
-    return domainModels.map((vm) => vm.toClientDto());
+    return domainModels.map((vm) => vm);
   }
 }

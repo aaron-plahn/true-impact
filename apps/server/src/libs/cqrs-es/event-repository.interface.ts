@@ -32,7 +32,7 @@ export interface DomainEvent<T extends EventPayload = EventPayload> {
  */
 export type WithEventMetadata<
   T extends DomainEvent,
-  U = Record<string, unknown>,
+  U = { dateEffective: number; dateCreated: number },
 > = T & {
   meta: U;
   revision: number;

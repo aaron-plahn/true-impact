@@ -110,13 +110,18 @@ export class PostgresModule implements OnModuleDestroy {
             throw e;
           });
 
+        // TODO We should inject a seaprate query database for views instead of storing these alongside the events.
         if (res.rowCount === 0) {
+          console.log('CREATING EVENT STORE DB');
+
           // the database does not yet exist
           // Note that CREATE DATABASE cannot be run in a parametrized query. It is important that the user is never able to inject the database name
           // TODO can we sanitize \ validate the name just as an extra safe guard?
           await adminClient.query(
             `CREATE DATABASE "${POSTGRES_EVENT_STORE_DB}"`,
           );
+
+          console.log('DONE');
         }
 
         await adminClient.end();

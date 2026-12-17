@@ -39,7 +39,11 @@ import {
   UseInterceptors,
 } from '../../libs/framework';
 import { CLIENT_AGGREGATE_TYPE } from './client.composite-identifier';
-import { ClientIndexListRowViewDto, ClientViewModelClientDto } from './queries';
+import {
+  ClientIndexListRowViewDto,
+  ClientViewModel,
+  ClientViewModelClientDto,
+} from './queries';
 import { ClientQueryService } from './services/client-query.service';
 
 const schema = convertToOpenApiSchema(
@@ -174,7 +178,7 @@ const layout: TableLayout<keyof ClientIndexListRowViewDto> = {
 @Controller('clients')
 export class ClientController implements OnModuleInit {
   constructor(
-    private readonly clientsService: ClientQueryService,
+    private readonly clientQueryService: ClientQueryService,
     private readonly commandHandlerService: CommandHandlerService,
   ) {}
 
@@ -186,7 +190,11 @@ export class ClientController implements OnModuleInit {
   ) {
     const searchText = body?.searchText;
 
-    // TODO send filters to the DB
+    /**
+     * TODO We need to send these filters to the database.
+     * Now that we have a propery query database, this is fairly
+     * straight forward to do.
+     */
     const list = await this.fetchMany({});
 
     if (list instanceof Error) {
@@ -247,7 +255,7 @@ export class ClientController implements OnModuleInit {
     example,
   })
   async fetchById(@IdParam() id: string) {
-    const result = await this.clientsService.fetchById(id);
+    const result = await this.clientQueryService.fetchById(id);
 
     return result;
   }
@@ -275,7 +283,7 @@ export class ClientController implements OnModuleInit {
     { filter, pagination }: QueryOptions,
   ): Promise<IndexTable<ClientIndexListRowViewDto> | TrueImpactError> {
     // TODO pass the filter to the query service
-    const clients = await this.clientsService.fetchMany();
+    const clients = await this.clientQueryService.fetchMany();
 
     if (clients instanceof Error) {
       return clients;
@@ -365,6 +373,16 @@ export class ClientController implements OnModuleInit {
     return result;
   }
 
+  // TODO add an access control test
+  @UseGuards(AdminRbacAuthGuard)
+  // make this test setup and the other test teardown?
+  @Post('test-data')
+  async createManyForTest(@Body() { dtos }: { dtos: ClientViewModel[] }) {
+    await this.clientQueryService.createForTest(dtos);
+
+    return 'OK';
+  }
+
   @TestSetupEndpoint()
   async testSetup(): Promise<'OK'> {
     if (process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'e2e') {
@@ -376,8 +394,8 @@ export class ClientController implements OnModuleInit {
     }
 
     // @ts-expect-error This will only work if the private, concrete dependency has a `clear` method (not for the production implementation)
-
-    await this.clientsService.repository.clear(CLIENT_AGGREGATE_TYPE);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    await this.clientQueryService.repository.clear(CLIENT_AGGREGATE_TYPE);
 
     return 'OK';
   }

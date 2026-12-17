@@ -5,10 +5,7 @@ import {
 } from '../../../features/clients/commands';
 import { ClientViewModelClientDto } from '../../../features/clients/queries';
 import { CreateCommunity } from '../../../features/communities/commands';
-import {
-  CommunityViewModel,
-  CommunityViewModelClientDto,
-} from '../../../features/communities/queries';
+import { CommunityViewModelClientDto } from '../../../features/communities/queries';
 import { CreateFlag } from '../../../features/flags/commands';
 import { TestCommandStream } from '../../../libs/cqrs-es';
 import { assertTextMatchesAll } from '../../../libs/test-utils';
@@ -71,25 +68,23 @@ describe(`Client Management Scenarios`, () => {
 
     beforeAll(async () => {
       await signInAsAdmin(httpClient);
+
+      await httpClient.patch(communityTestSetupEndpoint);
+
+      await assertCommandScenarioSuccess({
+        httpClient,
+        endpoint: commandsEndpointForCommunities,
+        stream: TestCommandStream.first(CreateCommunity, {}),
+        onSuccess: (acks) => {
+          communityId = acks[0].id;
+        },
+      });
     });
 
     beforeEach(async () => {
       await httpClient.patch(clientTestSetupEndpoint);
 
-      await httpClient.patch(communityTestSetupEndpoint);
-
       await httpClient.patch(flagTestSetupEndpoint);
-
-      await assertCommandSuccess({
-        httpClient,
-        endpoint: commandsEndpointForCommunities,
-        commandFsa: TestCommandStream.buildOne(CreateCommunity, {}),
-      });
-
-      communityId = (
-        (await httpClient.get(communityIndexEndpoint))
-          .data as CommunityViewModel[]
-      )[0].id;
 
       await assertCommandScenarioSuccess({
         httpClient,
@@ -118,18 +113,19 @@ describe(`Client Management Scenarios`, () => {
       describe(`when the client is marked as indigenous`, () => {
         describe(`when no community is provided`, () => {
           it(`should create the client`, async () => {
-            await assertCommandSuccess({
+            await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 300,
               endpoint: commandsEndpointForClients,
-              commandFsa: TestCommandStream.buildOne(CreateClient, {
+              stream: TestCommandStream.first(CreateClient, {
                 isIndigenous: 'Yes',
                 communityId: undefined,
                 firstName: clientFirstName,
                 lastName: clientLastName,
               }),
-              assertSuccess: async (ack) => {
+              onSuccess: async (acks) => {
                 const updated = (
-                  await httpClient.get(`${clientIndexEndpoint}/${ack.id}`)
+                  await httpClient.get(`${clientIndexEndpoint}/${acks[0].id}`)
                 ).data as ClientViewModelClientDto;
 
                 expect(
@@ -151,6 +147,7 @@ describe(`Client Management Scenarios`, () => {
             it(`should create the client with the given community`, async () => {
               await assertCommandScenarioSuccess({
                 httpClient,
+                msToWiatForViewSync: 500,
                 endpoint: commandsEndpointForClients,
                 stream: TestCommandStream.first(CreateClient, {
                   communityId,
@@ -201,18 +198,19 @@ describe(`Client Management Scenarios`, () => {
       describe(`when the client is marked as non-indigenous`, () => {
         describe(`when no community is provided`, () => {
           it(`should create the client`, async () => {
-            await assertCommandSuccess({
+            await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 400,
               endpoint: commandsEndpointForClients,
-              commandFsa: TestCommandStream.buildOne(CreateClient, {
+              stream: TestCommandStream.first(CreateClient, {
                 communityId: undefined,
                 firstName: clientFirstName,
                 lastName: clientLastName,
                 isIndigenous: 'No',
               }),
-              assertSuccess: async (ack) => {
+              onSuccess: async (acks) => {
                 const newClient = (
-                  await httpClient.get(`${clientIndexEndpoint}/${ack.id}`)
+                  await httpClient.get(`${clientIndexEndpoint}/${acks[0].id}`)
                 ).data as ClientViewModelClientDto;
 
                 expect(
@@ -255,18 +253,19 @@ describe(`Client Management Scenarios`, () => {
       describe(`when the client's indigenous identity is unknown`, () => {
         describe(`when no community is provided`, () => {
           it(`should create the client`, async () => {
-            await assertCommandSuccess({
+            await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 300,
               endpoint: commandsEndpointForClients,
-              commandFsa: TestCommandStream.buildOne(CreateClient, {
+              stream: TestCommandStream.first(CreateClient, {
                 firstName: clientFirstName,
                 lastName: clientLastName,
                 communityId: undefined,
                 isIndigenous: 'Unknown',
               }),
-              assertSuccess: async (ack) => {
+              onSuccess: async (acks) => {
                 const newClient = (
-                  await httpClient.get(`${clientIndexEndpoint}/${ack.id}`)
+                  await httpClient.get(`${clientIndexEndpoint}/${acks[0].id}`)
                 ).data as ClientViewModelClientDto;
 
                 expect(newClient.fullName.firstName).toBe(clientFirstName);
@@ -392,6 +391,7 @@ describe(`Client Management Scenarios`, () => {
           it(`should update the client's community and mark them as indigenous`, async () => {
             await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 500,
               endpoint: commandsEndpointForClients,
               stream: TestCommandStream.first(CreateClient, {
                 firstName: clientFirstName,
@@ -420,6 +420,7 @@ describe(`Client Management Scenarios`, () => {
           it(`should update the client's community`, async () => {
             await assertCommandScenarioSuccess({
               httpClient,
+              msToWiatForViewSync: 500,
               endpoint: commandsEndpointForClients,
               stream: TestCommandStream.first(CreateClient, {
                 firstName: clientFirstName,
@@ -477,7 +478,9 @@ describe(`Client Management Scenarios`, () => {
             it(`should add a first flag`, async () => {
               await assertCommandScenarioSuccess({
                 httpClient,
-                msToWiatForViewSync: 300,
+                // TODO We need to reduce the latency. Putting in CDC infrastructure would greatly minimize this
+                // We can also listen to the SSE endpoint for the update to come through instead of waiting an arbitrary amount of time
+                msToWiatForViewSync: 1200,
                 endpoint: commandsEndpointForClients,
                 stream: TestCommandStream.first(CreateClient, {
                   communityId: communityId,

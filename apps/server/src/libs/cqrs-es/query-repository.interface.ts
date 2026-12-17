@@ -1,5 +1,7 @@
 import { DeepPartial } from '../data-types';
 
+// TODO Introduce a `QueryBuilder` api for building complex queries
+
 // 2. Resolves the exact return type, preserving `| undefined` if any step was optional
 export type PathValue<T, P extends string> = T extends null | undefined
   ? PathValue<NonNullable<T>, P> | undefined
@@ -44,6 +46,11 @@ export interface IQueryRepository<
    * @param delta a partial with all properties to merge into the existing view document.
    */
   upsert(delta: DeepPartial<TView> & UniquelyIdentifiable): Promise<void>;
+
+  append<V>(
+    identifiablePartial: UniquelyIdentifiable,
+    updates: { path: string[]; valuesToAppend: V[] },
+  ): Promise<void>;
 
   /**
    * This is a hard delete from the point of the view of the query database, although the transaction history

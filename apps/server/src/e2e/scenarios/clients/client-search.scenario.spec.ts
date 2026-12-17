@@ -1,8 +1,13 @@
+import { DeepPartial } from '@nestjs/swagger';
 import { HttpStatusCode } from 'axios';
-import { CreateClient } from '../../../features/clients/commands';
-import { ClientViewModelClientDto } from '../../../features/clients/queries';
+import {
+  ClientViewModel,
+  ClientViewModelClientDto,
+  ClientViewModelCreationDto,
+} from '../../../features/clients/queries';
 import { CreateUserWithPassword } from '../../../features/users/commands';
 import { TestCommandStream } from '../../../libs/cqrs-es';
+import { buildTestInstance } from '../../../libs/data-types';
 import { QueryOptions } from '../../../libs/framework';
 import {
   AndQueryFilterCondition,
@@ -20,8 +25,6 @@ const port = '3234';
 const baseEndpoint = `http://localhost:${port}`;
 
 const clientIndexEndpoint = `${baseEndpoint}/clients`;
-
-const commandsEndpointForClients = `${clientIndexEndpoint}/commands`;
 
 const clientTestSetupEndpoint = `${clientIndexEndpoint}/test-setup`;
 
@@ -89,6 +92,26 @@ const asssertQueryResponseHasExpectedEntities = async (
 describe(`Client index endpoint (POST /clients)`, () => {
   const adminHttpClient = new TestHttpClient();
 
+  const seedClients = async (
+    clients: DeepPartial<ClientViewModelCreationDto>[],
+  ): Promise<void> => {
+    const testDataEndpoint = `${clientIndexEndpoint}/test-data`;
+
+    await adminHttpClient.post(testDataEndpoint, {
+      dtos: clients.map(
+        (client) =>
+          JSON.parse(
+            JSON.stringify(
+              buildTestInstance<ClientViewModelCreationDto, ClientViewModel>(
+                ClientViewModel,
+                client,
+              ),
+            ),
+          ) as ClientViewModel,
+      ),
+    });
+  };
+
   beforeAll(async () => {
     // TODO test that an ordinary user with role `employee` can see the clients
     await signInAsAdmin(adminHttpClient);
@@ -129,6 +152,10 @@ describe(`Client index endpoint (POST /clients)`, () => {
     pageSize: 10,
   };
 
+  /**
+   * TODO Rewrite this test to seed data by directly inserting documents into the query database.
+   * Now that we have a separate query database, there is no reason to use commands for test setup.
+   */
   describe(`when the user has permission to execute the query`, () => {
     describe(`when the query request is well-formed`, () => {
       describe(`when no filters or pagination have been provided`, () => {
@@ -160,14 +187,11 @@ describe(`Client index endpoint (POST /clients)`, () => {
           const expectedClientIds = new Set<string>();
 
           beforeEach(async () => {
-            await assertCommandScenarioSuccess({
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {}),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
-              },
-              httpClient: adminHttpClient,
-            });
+            const client = { id: '555' };
+
+            await seedClients([client]);
+
+            expectedClientIds.add(client.id);
           });
 
           it(`should return the expected result`, async () => {
@@ -183,48 +207,35 @@ describe(`Client index endpoint (POST /clients)`, () => {
           const expectedClientIds = new Set<string>();
 
           beforeEach(async () => {
-            // client 1
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clienta',
-                middleNames: [],
-                lastName: 'McClienta',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
+            await seedClients([
+              {
+                id: '1',
+                fullName: {
+                  firstName: 'Clienta',
+                  middleNames: [],
+                  lastName: 'McClienta',
+                },
               },
-            });
-
-            // client 2
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clientwithonemiddlename',
-                middleNames: ['onlymid'],
-                lastName: 'McClientb',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
+              {
+                id: '2',
+                fullName: {
+                  firstName: 'Clientwithonemiddlename',
+                  middleNames: ['onlymid'],
+                  lastName: 'McClientb',
+                },
               },
-            });
-
-            // client 3
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clientwithmanymiddlenames',
-                middleNames: ['midone', 'midtwo', 'midthree'],
-                lastName: 'McClientc',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
+              {
+                id: '3',
+                fullName: {
+                  firstName: 'Clientwithmanymiddlenames',
+                  middleNames: ['midone', 'midtwo', 'midthree'],
+                  lastName: 'McClientc',
+                },
               },
-            });
+            ]);
           });
+
+          expectedClientIds.add('1').add('2').add('3');
 
           it(`should return the expected response`, async () => {
             await asssertQueryResponseHasExpectedEntities(
@@ -264,47 +275,34 @@ describe(`Client index endpoint (POST /clients)`, () => {
           const expectedClientIds = new Set<string>();
 
           beforeEach(async () => {
-            // client 1
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clienta',
-                middleNames: [],
-                lastName: 'McClienta',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
+            await seedClients([
+              {
+                id: '1',
+                fullName: {
+                  firstName: 'Clienta',
+                  middleNames: [],
+                  lastName: 'McClienta',
+                },
               },
-            });
+              {
+                id: '2',
+                fullName: {
+                  firstName: 'Clientwithonemiddlename',
+                  middleNames: ['onlymid'],
+                  lastName: 'McClientb',
+                },
+              },
+              {
+                id: '3',
+                fullName: {
+                  firstName: 'Clientwithmanymiddlenames',
+                  middleNames: ['midone', 'midtwo', 'midthree'],
+                  lastName: 'McClientc',
+                },
+              },
+            ]);
 
-            // client 2
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clientwithonemiddlename',
-                middleNames: ['onlymid'],
-                lastName: 'McClientb',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
-              },
-            });
-
-            // client 3
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Clientwithmanymiddlenames',
-                middleNames: ['midone', 'midtwo', 'midthree'],
-                lastName: 'McClientc',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
-              },
-            });
+            expectedClientIds.add('1').add('2').add('3');
           });
 
           it(`should return the expected response`, async () => {
@@ -331,19 +329,21 @@ describe(`Client index endpoint (POST /clients)`, () => {
             .map((_, index) => [`Clientfirst${index}`, `Clientlast${index}`]);
 
           beforeEach(async () => {
-            for (const [firstName, lastName] of clientNames) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
+            const testClients = clientNames.map(
+              ([firstName, lastName], index) => ({
+                id: index.toString(),
+                fullName: {
                   firstName,
                   lastName,
-                }),
-                onSuccess: (acks) => {
-                  expectedClientIds.add(acks[0].id);
                 },
-              });
-            }
+              }),
+            );
+
+            testClients.forEach((c) => {
+              expectedClientIds.add(c.id);
+            });
+
+            await seedClients(testClients);
           });
 
           it(`should return the expected response`, async () => {
@@ -369,53 +369,53 @@ describe(`Client index endpoint (POST /clients)`, () => {
 
           const clientsOnFirstPage = Array(pageSize)
             .fill(null)
-            .map((_, index) => `P1client${index}`);
+            .map((_, index) => ({
+              id: `1_${index}`,
+              fullName: {
+                firstName: `P1client${index}`,
+              },
+            }));
 
           const clientsOnSecondPage = Array(pageSize)
             .fill(null)
-            .map((_, index) => `P2client${index}`);
+            .map((_, index) => ({
+              id: `2_${index}`,
+              fullName: {
+                firstName: `P2client${index}`,
+              },
+            }));
 
           const clientsOnThirdPage = Array(pageSize - 2)
             .fill(null)
-            .map((_, index) => `P3client${index}`);
+            .map((_, index) => ({
+              id: `3_${index}`,
+              fullName: {
+                firstName: `P3client${index}`,
+              },
+            }));
 
           beforeEach(async () => {
             page1ClientIds = new Set<string>();
             page2ClientIds = new Set<string>();
             page3ClientIds = new Set<string>();
 
-            for (const firstName of clientsOnFirstPage) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, { firstName }),
-                onSuccess: (acks) => {
-                  page1ClientIds.add(acks[0].id);
-                },
-              });
-            }
+            clientsOnFirstPage.forEach((c) => {
+              page1ClientIds.add(c.id);
+            });
 
-            for (const firstName of clientsOnSecondPage) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, { firstName }),
-                onSuccess: (acks) => {
-                  page2ClientIds.add(acks[0].id);
-                },
-              });
-            }
+            clientsOnSecondPage.forEach((c) => {
+              page2ClientIds.add(c.id);
+            });
 
-            for (const firstName of clientsOnThirdPage) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, { firstName }),
-                onSuccess: (acks) => {
-                  page3ClientIds.add(acks[0].id);
-                },
-              });
-            }
+            clientsOnThirdPage.forEach((c) => {
+              page3ClientIds.add(c.id);
+            });
+
+            await seedClients([
+              ...clientsOnFirstPage,
+              ...clientsOnSecondPage,
+              ...clientsOnThirdPage,
+            ]);
           });
 
           describe(`when the second page is requested`, () => {
@@ -465,29 +465,26 @@ describe(`Client index endpoint (POST /clients)`, () => {
 
           describe(`when it matches some of the clients`, () => {
             beforeEach(async () => {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                // Can one stream encompass multiple aggregate roots?
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName: 'Matchingclient1',
-                  lastName: 'McTestclient',
+              await seedClients([
+                {
+                  id: '1',
+                  fullName: {
+                    firstName: 'Matchingclient1',
+                    lastName: 'McTestclient',
+                  },
                   isIndigenous: 'Yes',
-                }),
-                onSuccess: (acks) => {
-                  expectedClientIds.add(acks[0].id);
                 },
-              });
-
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName: 'Nonmatchingclient1',
-                  lastName: 'McTestClient',
+                {
+                  id: '2',
+                  fullName: {
+                    firstName: 'Nonmatchingclient1',
+                    lastName: 'McTestClient',
+                  },
                   isIndigenous: 'No',
-                }),
-              });
+                },
+              ]);
+
+              expectedClientIds.add('1');
             });
 
             it(`should return the correct number of results`, async () => {
@@ -516,29 +513,26 @@ describe(`Client index endpoint (POST /clients)`, () => {
 
           describe(`when it matches some of the clients`, () => {
             beforeEach(async () => {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                // Can one stream encompass multiple aggregate roots?
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName: 'Matchingclient1',
-                  lastName: 'McTestclient',
+              await seedClients([
+                {
+                  id: '1',
+                  fullName: {
+                    firstName: 'Matchingclient1',
+                    lastName: 'McTestclient',
+                  },
                   isIndigenous: 'Yes',
-                }),
-                onSuccess: (acks) => {
-                  expectedClientIds.add(acks[0].id);
                 },
-              });
-
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName: 'Nonmatchingclient1',
-                  lastName: 'McTestClient',
+                {
+                  id: '2',
+                  fullName: {
+                    firstName: 'Nonmatchingclient1',
+                    lastName: 'McTestClient',
+                  },
                   isIndigenous: 'No',
-                }),
-              });
+                },
+              ]);
+
+              expectedClientIds.add('1');
             });
 
             it(`should return the correct number of results`, async () => {
@@ -577,47 +571,38 @@ describe(`Client index endpoint (POST /clients)`, () => {
           const expectedClientIds = new Set<string>();
 
           beforeEach(async () => {
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Client1',
+            await seedClients([
+              {
+                id: '1',
+                fullName: {
+                  firstName: 'Client1',
+                },
                 isIndigenous: 'Yes',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
               },
-            });
-
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Client2',
+              {
+                id: '2',
+                fullName: {
+                  firstName: 'Client2',
+                },
                 isIndigenous: 'No',
-              }),
-            });
-
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Client3',
-                isIndigenous: 'Yes',
-              }),
-              onSuccess: (acks) => {
-                expectedClientIds.add(acks[0].id);
               },
-            });
-
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Client4',
+              {
+                id: '3',
+                fullName: {
+                  firstName: 'Client3',
+                },
+                isIndigenous: 'Yes',
+              },
+              {
+                id: '4',
+                fullName: {
+                  firstName: 'Client4',
+                },
                 isIndigenous: 'Unknown',
-              }),
-            });
+              },
+            ]);
+
+            expectedClientIds.add('1').add('3');
           });
 
           it(`should return the expected response`, async () => {
@@ -641,31 +626,34 @@ describe(`Client index endpoint (POST /clients)`, () => {
             .fill(null)
             .map((_, index) => `${firstNameTextToMatch}${index + 1}`);
 
+          const matchingClients = firstNamesOfMatchingClients.map(
+            (firstName, index) => ({
+              id: `matching_${index}`,
+              fullName: {
+                firstName,
+              },
+            }),
+          );
+
           const firstNamesOfNonMatchingClients = Array(pageSize * 2 + 1)
             .fill(null)
             .map((_, index) => `Nomatch${index + 1}`);
 
-          beforeEach(async () => {
-            for (const firstName of firstNamesOfMatchingClients) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName,
-                }),
-                onSuccess: (acks) => {
-                  expectedClientIds.add(acks[0].id);
-                },
-              });
-            }
+          const nonMatchingClients = firstNamesOfNonMatchingClients.map(
+            (firstName, index) => ({
+              id: `nonmatching_${index}`,
+              fullName: {
+                firstName,
+              },
+            }),
+          );
 
-            for (const firstName of firstNamesOfNonMatchingClients) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, { firstName }),
-              });
-            }
+          beforeEach(async () => {
+            await seedClients([...matchingClients, ...nonMatchingClients]);
+
+            matchingClients.forEach((c) => {
+              expectedClientIds.add(c.id);
+            });
           });
 
           it(`should return the expected response`, async () => {
@@ -709,27 +697,15 @@ describe(`Client index endpoint (POST /clients)`, () => {
                 return `Page1client${firstNameTextToMatch}${index + 1}`;
               });
 
-            for (const firstName of page1Names) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName,
-                  isIndigenous: 'Yes',
-                }),
-                onSuccess: (acks) => {
-                  firstPageClientIds.add(acks[0].id);
-                },
-              });
-            }
+            const page1Clients = page1Names.map((firstName, index) => ({
+              id: `p1_${index}`,
+              fullName: {
+                firstName,
+              },
+            }));
 
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: `${firstNameTextToMatch}butnotindigenous`,
-                isIndigenous: 'No',
-              }),
+            page1Clients.forEach((c) => {
+              firstPageClientIds.add(c.id);
             });
 
             secondPageClientIds = new Set();
@@ -740,27 +716,15 @@ describe(`Client index endpoint (POST /clients)`, () => {
                 return `Page2client${firstNameTextToMatch}${index + 1}`;
               });
 
-            for (const firstName of page2Names) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName,
-                  isIndigenous: 'Yes',
-                }),
-                onSuccess: (acks) => {
-                  secondPageClientIds.add(acks[0].id);
-                },
-              });
-            }
+            const page2Clients = page2Names.map((firstName, index) => ({
+              id: `p2_${index}`,
+              fullName: {
+                firstName,
+              },
+            }));
 
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: `${firstNameTextToMatch}butindigeneityunknown`,
-                isIndigenous: 'Unknown',
-              }),
+            page2Clients.forEach((c) => {
+              secondPageClientIds.add(c.id);
             });
 
             thirdPageClientIds = new Set();
@@ -771,37 +735,48 @@ describe(`Client index endpoint (POST /clients)`, () => {
                 return `Page3client${firstNameTextToMatch}${index + 1}`;
               });
 
-            for (const firstName of page3Names) {
-              await assertCommandScenarioSuccess({
-                httpClient: adminHttpClient,
-                endpoint: commandsEndpointForClients,
-                stream: TestCommandStream.first(CreateClient, {
-                  firstName,
-                  isIndigenous: 'Yes',
-                }),
-                onSuccess: (acks) => {
-                  thirdPageClientIds.add(acks[0].id);
+            const page3Clients = page3Names.map((firstName, index) => ({
+              id: `p3_${index}`,
+              fullName: {
+                firstName,
+              },
+              isIndigenous: 'Yes',
+            }));
+
+            page3Clients.forEach((c) => {
+              thirdPageClientIds.add(c.id);
+            });
+
+            const nonMatchingClients = [
+              {
+                id: 'nope_1',
+                fullName: {
+                  firstName: `${firstNameTextToMatch}butindigeneityunknown`,
                 },
-              });
-            }
-
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Mynamedoesntmatchbutiamindigenous',
+                isIndigenous: 'Unknown',
+              },
+              {
+                id: 'nope_2',
+                fullName: {
+                  firstName: 'Mynamedoesntmatchbutiamindigenous',
+                },
                 isIndigenous: 'Yes',
-              }),
-            });
-
-            await assertCommandScenarioSuccess({
-              httpClient: adminHttpClient,
-              endpoint: commandsEndpointForClients,
-              stream: TestCommandStream.first(CreateClient, {
-                firstName: 'Nomatchatall',
+              },
+              {
+                id: 'nope_3',
+                fullName: {
+                  firstName: 'Nomatchatall',
+                },
                 isIndigenous: 'No',
-              }),
-            });
+              },
+            ];
+
+            await seedClients([
+              ...page1Clients,
+              ...page2Clients,
+              ...page3Clients,
+              ...nonMatchingClients,
+            ]);
           });
 
           describe(`when the first page is requested`, () => {
@@ -873,16 +848,8 @@ describe(`Client index endpoint (POST /clients)`, () => {
       // TODO support such queries
       describe(`when a deep reference to a nested field is provided (a '.' is included)`, () => {
         beforeEach(async () => {
-          await assertCommandScenarioSuccess({
-            httpClient: adminHttpClient,
-            endpoint: commandsEndpointForClients,
-            /**
-             * We need at least one client in the database in order for the field path to be validated at present.
-             * We need to decide if we eagerly validate the user provided filter instead of lazily evaluating it as we
-             * compile the query. Should we comile the query even if there is no data?
-             */
-            stream: TestCommandStream.first(CreateClient),
-          });
+          // add 1 client to the DB- it doesn't matter what data this has
+          await seedClients([{}]);
         });
 
         it(`should return the expected error`, async () => {
@@ -998,6 +965,7 @@ describe(`Client index endpoint (POST /clients)`, () => {
 
       beforeAll(async () => {
         await assertCommandScenarioSuccess({
+          msToWiatForViewSync: 300,
           endpoint: userCommandsEndpoint,
           stream: TestCommandStream.first(CreateUserWithPassword, {
             username,
