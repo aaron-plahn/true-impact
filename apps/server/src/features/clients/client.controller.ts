@@ -186,7 +186,11 @@ export class ClientController implements OnModuleInit {
   ) {
     const searchText = body?.searchText;
 
-    // TODO send filters to the DB
+    /**
+     * TODO We need to send these filters to the database.
+     * Now that we have a propery query database, this is fairly
+     * straight forward to do.
+     */
     const list = await this.fetchMany({});
 
     if (list instanceof Error) {

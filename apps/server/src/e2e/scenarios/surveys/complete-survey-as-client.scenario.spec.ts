@@ -171,9 +171,14 @@ describe(`Survey Completion Scenarios`, () => {
     return { accessCode };
   };
 
+  /**
+   * TODO[test-performance] It would be more performant to create the community and client once
+   * in a `beforeAll`.
+   */
   const seedTestClient = async ({ communityId }: { communityId: string }) => {
     await assertCommandScenarioSuccess({
       httpClient: adminHttpClient,
+      msToWiatForViewSync: 400,
       endpoint: clientCommandsEndpoint,
       stream: TestCommandStream.first(CreateClient, { communityId }),
       // onSuccess?
